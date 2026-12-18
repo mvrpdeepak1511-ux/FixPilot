@@ -68,7 +68,7 @@ table {
 }
 
 ::selection {
-  background: rgba(124, 108, 255, 0.3);
+  background: rgba(255, 230, 0, 0.3);
   color: var(--text-primary);
 }
 

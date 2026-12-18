@@ -1,94 +1,103 @@
 :root {
   /* ==========================================================================
-     FixPilot Design System Tokens
-     Near-black & deep graphite foundation, restrained ~5% luminous accents
+     FixPilot Design System — Black & Electric Yellow
+     75% deep matte black/charcoal, 15% white/neutral gray, 10% electric yellow
      ========================================================================== */
 
-  /* Surface & Background Hierarchy */
-  --background-primary: #09090B;
-  --background-secondary: #0D0D10;
-  --background-tertiary: #121215;
-  --surface-primary: #121215;
-  --surface-secondary: #18181B;
-  --surface-hover: #1E1E22;
+  /* Core Backgrounds & Surfaces */
+  --background-primary: #080808;
+  --background-secondary: #101010;
+  --background-tertiary: #161616;
+  --surface-card: #141414;
+  --surface-elevated: #1C1C1C;
+  --surface-hover: #222222;
 
-  /* Legacy Surface Aliases (preserved for existing page stylesheets) */
+  /* Surface Aliases (preserved across page stylesheets) */
+  --surface-primary: var(--surface-card);
+  --surface-secondary: var(--surface-elevated);
   --bg-primary: var(--background-primary);
   --bg-secondary: var(--background-secondary);
   --bg-tertiary: var(--background-tertiary);
-  --bg-card: var(--surface-primary);
-  --bg-elevated: var(--surface-secondary);
+  --bg-card: var(--surface-card);
+  --bg-elevated: var(--surface-elevated);
   --bg-hover: var(--surface-hover);
-  --bg-glass: rgba(9, 9, 11, 0.78);
-  --bg-glass-elevated: rgba(18, 18, 21, 0.9);
+  --bg-glass: rgba(8, 8, 8, 0.84);
+  --bg-glass-elevated: rgba(20, 20, 20, 0.92);
 
-  /* Restrained Accents */
-  --accent-primary: #10B981;
-  --accent-secondary: #34D399;
-  --accent-blue: #10B981;
-  --accent-cyan: #10B981;
-  --accent-violet: #34D399;
-  --accent-primary-hover: #059669;
-  --accent-primary-soft: rgba(16, 185, 129, 0.14);
-  --accent-secondary-soft: rgba(16, 185, 129, 0.12);
-  --accent-blue-soft: rgba(16, 185, 129, 0.12);
+  /* Electric Yellow Accent System */
+  --accent-primary: #FFE600;
+  --accent-hover: #FFEA33;
+  --accent-pressed: #E6CF00;
+  --accent-soft: rgba(255, 230, 0, 0.08);
+  --accent-border: rgba(255, 230, 0, 0.24);
+  --accent-glow: rgba(255, 230, 0, 0.15);
 
-  /* Semantic Status Colors */
-  --success: #34D399;
-  --warning: #FBBF24;
-  --error: #F87171;
-  --danger: #FB7185;
-  --info: #60A5FA;
-
-  /* Legacy Status Aliases */
-  --color-success: var(--success);
-  --color-success-soft: rgba(52, 211, 153, 0.13);
-  --color-warning: var(--warning);
-  --color-warning-soft: rgba(251, 191, 36, 0.13);
-  --color-danger: var(--danger);
-  --color-danger-soft: rgba(251, 113, 133, 0.13);
-  --color-info: var(--info);
-  --color-info-soft: rgba(96, 165, 250, 0.13);
-  --color-high: #FB923C;
-  --color-high-soft: rgba(251, 146, 60, 0.13);
+  /* Accent Aliases */
+  --accent-secondary: #FFE600;
+  --accent-blue: #FFE600;
+  --accent-cyan: #FFE600;
+  --accent-violet: #FFE600;
+  --accent-primary-hover: var(--accent-hover);
+  --accent-primary-soft: var(--accent-soft);
+  --accent-secondary-soft: var(--accent-soft);
+  --accent-blue-soft: var(--accent-soft);
 
   /* Typography Ink Hierarchy */
-  --text-primary: #FAFAFA;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
+  --text-primary: #F5F5F5;
+  --text-secondary: #AAAAAA;
+  --text-muted: #909090;
+  --text-inverse: #080808;
 
-  /* Hairline Borders */
-  --border-subtle: rgba(255, 255, 255, 0.055);
-  --border-primary: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
-  --border-accent: rgba(16, 185, 129, 0.36);
-
-  /* Legacy Border Aliases */
+  /* Borders */
+  --border-primary: #292929;
+  --border-secondary: #202020;
+  --border-hover: #404040;
+  --border-subtle: var(--border-secondary);
+  --border-accent: var(--accent-border);
   --border-color: var(--border-primary);
   --border-default: var(--border-primary);
   --border-strong: var(--border-hover);
 
-  /* Atmospheric Gradients */
-  --gradient-brand: linear-gradient(135deg, #FAFAFA 0%, #34D399 55%, #10B981 100%);
-  --gradient-surface: linear-gradient(180deg, rgba(18, 18, 21, 0.92) 0%, rgba(18, 18, 21, 0.98) 100%);
-  --gradient-hero-glow: radial-gradient(ellipse 72% 46% at 50% -8%, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.04) 45%, transparent 75%);
-  --gradient-hairline: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  /* Semantic Status Colors */
+  --success: #4ADE80;
+  --error: #FF6467;
+  --danger: #FF6467;
+  --warning: #FFB800;
+  --info: #F5F5F5;
 
-  /* Typography & Fluid Scale */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --color-success: var(--success);
+  --color-success-soft: rgba(74, 222, 128, 0.12);
+  --color-warning: var(--warning);
+  --color-warning-soft: rgba(255, 184, 0, 0.12);
+  --color-danger: var(--danger);
+  --color-danger-soft: rgba(255, 100, 103, 0.12);
+  --color-info: var(--info);
+  --color-info-soft: rgba(245, 245, 245, 0.08);
+  --color-high: #FF9F43;
+  --color-high-soft: rgba(255, 159, 67, 0.12);
+
+  /* Atmospheric Gradients */
+  --gradient-brand: linear-gradient(135deg, #F5F5F5 0%, #FFE600 100%);
+  --gradient-surface: linear-gradient(180deg, #181818 0%, #141414 100%);
+  --gradient-hero-glow: radial-gradient(ellipse 68% 42% at 50% -6%, rgba(255, 230, 0, 0.09), transparent 70%);
+  --gradient-hairline: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-xs: clamp(0.72rem, 0.7rem + 0.08vw, 0.75rem);
-  --text-sm: clamp(0.84rem, 0.82rem + 0.1vw, 0.875rem);
-  --text-base: clamp(0.95rem, 0.92rem + 0.14vw, 1rem);
-  --text-lg: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);
-  --text-xl: clamp(1.1875rem, 1.12rem + 0.3vw, 1.25rem);
-  --text-2xl: clamp(1.375rem, 1.25rem + 0.55vw, 1.625rem);
-  --text-3xl: clamp(1.75rem, 1.5rem + 1.05vw, 2.25rem);
-  --text-4xl: clamp(2.25rem, 1.85rem + 1.7vw, 3rem);
-  --text-5xl: clamp(2.75rem, 2.15rem + 2.4vw, 3.85rem);
+  --text-xs: clamp(0.75rem, 0.72rem + 0.08vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.8rem + 0.08vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.91rem + 0.12vw, 1.0625rem);
+  --text-lg: clamp(1.0625rem, 1.02rem + 0.18vw, 1.1875rem);
+  --text-xl: clamp(1.125rem, 1.08rem + 0.25vw, 1.25rem);
+  --text-2xl: clamp(1.5rem, 1.35rem + 0.65vw, 2rem);
+  --text-3xl: clamp(2rem, 1.65rem + 1.2vw, 2.75rem);
+  --text-4xl: clamp(2.25rem, 1.85rem + 1.6vw, 3rem);
+  --text-5xl: clamp(2.75rem, 2.2rem + 2.4vw, 4.5rem);
 
-  /* 8px Spacing Scale (4px to 128px) */
+  /* 8px Spacing Scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -113,26 +122,26 @@
   --radius-3xl: 32px;
   --radius-full: 9999px;
 
-  /* Depth & Inset Highlights */
-  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.44), 0 12px 32px rgba(0, 0, 0, 0.34);
-  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
-  --shadow-glow: 0 0 32px rgba(124, 108, 255, 0.18);
+  /* Depth & Shadows */
+  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 6px 24px rgba(255, 230, 0, 0.14);
 
   /* Layout */
   --container-max: 1240px;
   --nav-height: 70px;
   --sidebar-width: 264px;
 
-  /* Motion Timing Curves */
+  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --transition-fast: 160ms var(--ease-out);
-  --transition-base: 260ms var(--ease-out);
-  --transition-slow: 540ms var(--ease-out);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 170ms var(--ease-out);
+  --transition-base: 230ms var(--ease-out);
+  --transition-slow: 420ms var(--ease-out);
 
-  /* Z-index Layers */
+  /* Z-index */
   --z-base: 1;
   --z-sticky: 30;
   --z-header: 40;

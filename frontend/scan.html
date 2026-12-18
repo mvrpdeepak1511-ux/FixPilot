@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/variables.css">
   <link rel="stylesheet" href="/css/reset.css">
   <link rel="stylesheet" href="/css/global.css">
@@ -20,43 +20,64 @@
   <script type="module" src="/js/scanner.js"></script>
 </head>
 <body data-page="scanner">
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
-        <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="scanLogoGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7C6CFF"/>
-              <stop offset="55%" stop-color="#5B8CFF"/>
-              <stop offset="100%" stop-color="#45D8FF"/>
-            </linearGradient>
-          </defs>
-          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0D1017" stroke="rgba(255,255,255,0.12)" stroke-width="1.25"/>
-          <path d="M9 10.5V7.5H12M24 7.5H27V10.5M9 25.5V28.5H12" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 12H24.5M12 18H20.5M12 12V25" stroke="url(#scanLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="24" cy="24" r="3.25" fill="rgba(69,216,255,0.18)" stroke="#45D8FF" stroke-width="1.5"/>
-          <circle cx="24" cy="24" r="1.1" fill="#45D8FF"/>
-        </svg>
-        <span>FixPilot</span>
-        <span class="brand-logo__tag">Live Scan</span>
-      </a>
+  <div class="app-shell">
+    <div id="app-sidebar-backdrop" class="app-sidebar-backdrop" aria-hidden="true"></div>
 
-      <nav id="site-nav" class="site-nav" aria-label="Primary Navigation">
-        <a href="/index.html" class="site-nav__link">New Scan</a>
-        <a href="/history.html" class="site-nav__link">Scan History</a>
-        <a href="/repair.html" class="site-nav__link">Repair Mode</a>
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Primary Navigation">
+      <div class="app-sidebar__head">
+        <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
+          <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#141414" stroke="#292929" stroke-width="1.3"/>
+            <path d="M9 10.5V7.5H12M24 7.5H27V10.5M9 25.5V28.5H12" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 12H24.5M12 18H20.5M12 12V25" stroke="#FFE600" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="3.25" fill="rgba(255, 230, 0,0.18)" stroke="#FFE600" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="1.1" fill="#FFE600"/>
+          </svg>
+          <span class="brand-logo__text">FixPilot</span>
+          <span class="brand-logo__tag">Live Scan</span>
+        </a>
+
+        <button type="button" id="sidebar-collapse-btn" class="app-sidebar__collapse" aria-label="Collapse sidebar" aria-expanded="true" data-tooltip="Toggle sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <button type="button" id="app-sidebar-close" class="app-sidebar__close" aria-label="Close navigation menu">&times;</button>
+      </div>
+
+      <nav id="site-nav" class="app-sidebar__nav" aria-label="Main Menu">
+        <a href="/index.html" class="app-sidebar__link is-active" data-tooltip="New Scan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="app-sidebar__label">New Scan</span>
+        </a>
+        <a href="/history.html" class="app-sidebar__link" data-tooltip="Scan History">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span class="app-sidebar__label">Scan History</span>
+        </a>
+        <a href="/repair.html" class="app-sidebar__link" data-tooltip="Repair Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span class="app-sidebar__label">Repair Mode</span>
+        </a>
       </nav>
 
-      <div class="site-header__actions">
-        <a href="/index.html" class="btn btn--ghost btn--sm">Back to Home</a>
-        <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <div class="app-sidebar__footer">
+        <a href="/index.html" class="btn btn--secondary btn--sm app-sidebar__cta" data-tooltip="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span class="app-sidebar__label">Back to Home</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <div class="app-mobile-bar">
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Open navigation menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
+        <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
+          <span class="brand-logo__text">FixPilot</span>
+        </a>
       </div>
-    </div>
-  </header>
 
-  <main class="scanner-page bg-grid-pattern">
+      <main class="scanner-page bg-grid-pattern">
     <div class="container">
       <div class="scanner-top">
         <div class="scanner-target">
@@ -174,9 +195,9 @@
                 <svg class="progress-ring" viewBox="0 0 60 60" aria-hidden="true">
                   <defs>
                     <linearGradient id="scannerRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#7C6CFF"/>
-                      <stop offset="55%" stop-color="#5B8CFF"/>
-                      <stop offset="100%" stop-color="#45D8FF"/>
+                      <stop offset="0%" stop-color="#FFE600"/>
+                      <stop offset="55%" stop-color="#FFE600"/>
+                      <stop offset="100%" stop-color="#FFE600"/>
                     </linearGradient>
                   </defs>
                   <circle class="progress-ring__track" cx="30" cy="30" r="24"/>
@@ -258,5 +279,7 @@
       </div>
     </div>
   </main>
+    </div>
+  </div>
 </body>
 </html>

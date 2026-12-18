@@ -103,10 +103,10 @@
 }
 
 .dash-nav__item.is-active {
-  background: rgba(124, 108, 255, 0.11);
+  background: rgba(255, 230, 0, 0.11);
   color: var(--text-primary);
   font-weight: 600;
-  border-color: rgba(124, 108, 255, 0.24);
+  border-color: rgba(255, 230, 0, 0.24);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
@@ -119,7 +119,7 @@
   width: 3px;
   border-radius: var(--radius-full);
   background: linear-gradient(180deg, var(--accent-primary) 0%, var(--accent-cyan) 100%);
-  box-shadow: 0 0 10px rgba(124, 108, 255, 0.55);
+  box-shadow: 0 0 10px rgba(255, 230, 0, 0.55);
 }
 
 .dash-nav__left {
@@ -153,9 +153,9 @@
 }
 
 .dash-nav__item.is-active .dash-nav__count {
-  background: rgba(124, 108, 255, 0.18);
+  background: rgba(255, 230, 0, 0.18);
   color: var(--text-primary);
-  border-color: rgba(124, 108, 255, 0.3);
+  border-color: rgba(255, 230, 0, 0.3);
 }
 
 .dash-sidebar__footer {
@@ -376,14 +376,14 @@
   align-items: center;
   gap: var(--space-5);
   background:
-    radial-gradient(circle at 12% 18%, rgba(124, 108, 255, 0.11), transparent 62%),
+    radial-gradient(circle at 12% 18%, rgba(255, 230, 0, 0.11), transparent 62%),
     var(--gradient-surface);
   border-color: rgba(255, 255, 255, 0.11);
 }
 
 .kpi-card--score:hover {
   background:
-    radial-gradient(circle at 12% 18%, rgba(124, 108, 255, 0.14), transparent 62%),
+    radial-gradient(circle at 12% 18%, rgba(255, 230, 0, 0.14), transparent 62%),
     var(--gradient-surface);
   border-color: rgba(255, 255, 255, 0.18);
 }
@@ -421,8 +421,8 @@
 
 .kpi-card__icon--primary {
   color: var(--accent-violet);
-  background: rgba(124, 108, 255, 0.1);
-  border-color: rgba(124, 108, 255, 0.22);
+  background: rgba(255, 230, 0, 0.1);
+  border-color: rgba(255, 230, 0, 0.22);
 }
 
 .kpi-card__icon--danger {
@@ -433,8 +433,8 @@
 
 .kpi-card__icon--cyan {
   color: var(--accent-cyan);
-  background: rgba(69, 216, 255, 0.1);
-  border-color: rgba(69, 216, 255, 0.22);
+  background: rgba(255, 230, 0, 0.1);
+  border-color: rgba(255, 230, 0, 0.22);
 }
 
 .kpi-card__icon--warning {
@@ -1011,8 +1011,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(124, 108, 255, 0.12);
-  border: 1px solid rgba(124, 108, 255, 0.28);
+  background: rgba(255, 230, 0, 0.12);
+  border: 1px solid rgba(255, 230, 0, 0.28);
   color: var(--accent-violet);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
@@ -1036,9 +1036,9 @@
 
 .ai-executive-card {
   background:
-    radial-gradient(ellipse 65% 80% at 0% 0%, rgba(124, 108, 255, 0.08), transparent 65%),
+    radial-gradient(ellipse 65% 80% at 0% 0%, rgba(255, 230, 0, 0.08), transparent 65%),
     var(--surface-primary);
-  border: 1px solid rgba(124, 108, 255, 0.25);
+  border: 1px solid rgba(255, 230, 0, 0.25);
   box-shadow: var(--shadow-inset-top), var(--shadow-sm);
 }
 
@@ -1056,8 +1056,8 @@
   color: var(--accent-violet);
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background: rgba(124, 108, 255, 0.12);
-  border: 1px solid rgba(124, 108, 255, 0.25);
+  background: rgba(255, 230, 0, 0.12);
+  border: 1px solid rgba(255, 230, 0, 0.25);
 }
 
 .ai-executive-card__body {
@@ -1076,7 +1076,7 @@
 .ai-panel {
   min-width: 0;
   max-width: 100%;
-  border-color: rgba(124, 108, 255, 0.2);
+  border-color: rgba(255, 230, 0, 0.2);
 }
 
 .ai-panel__head {
@@ -1126,7 +1126,7 @@
 }
 
 .ai-list__item:hover {
-  border-color: rgba(124, 108, 255, 0.25);
+  border-color: rgba(255, 230, 0, 0.25);
 }
 
 .ai-list__content {
@@ -1154,9 +1154,9 @@
 }
 
 .ai-step-pill--accent {
-  background: rgba(124, 108, 255, 0.14);
+  background: rgba(255, 230, 0, 0.14);
   color: var(--accent-violet);
-  border-color: rgba(124, 108, 255, 0.28);
+  border-color: rgba(255, 230, 0, 0.28);
 }
 
 .ai-bullet-dot {
@@ -1195,7 +1195,7 @@
 }
 
 .screenshot-tile:hover {
-  border-color: rgba(124, 108, 255, 0.45);
+  border-color: rgba(255, 230, 0, 0.45);
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
@@ -1378,9 +1378,9 @@
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(circle at 0% 0%, rgba(124, 108, 255, 0.09), transparent 65%),
+    radial-gradient(circle at 0% 0%, rgba(255, 230, 0, 0.09), transparent 65%),
     var(--surface-primary);
-  border: 1px solid rgba(124, 108, 255, 0.25);
+  border: 1px solid rgba(255, 230, 0, 0.25);
   box-shadow: var(--shadow-inset-top);
   display: flex;
   flex-direction: column;

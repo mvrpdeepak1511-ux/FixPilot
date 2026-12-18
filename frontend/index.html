@@ -57,10 +57,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           <span class="app-sidebar__label">Scan History</span>
         </a>
-        <a href="/repair.html" class="app-sidebar__link" data-tooltip="Repair Mode">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          <span class="app-sidebar__label">Repair Mode</span>
-        </a>
       </nav>
 
       <div class="app-sidebar__footer">
@@ -106,11 +102,6 @@
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <span>Analyze Mode</span>
                   </button>
-                  <a href="/repair.html" class="mode-tab mode-tab--soon" data-mode="repair" role="tab" aria-selected="false">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                    <span>Repair Mode</span>
-                    <span class="mode-tab__pill">Soon</span>
-                  </a>
                 </div>
                 <span class="scan-launcher__hint mono">9 Modules • 15 Stages</span>
               </div>
@@ -386,59 +377,6 @@
       </div>
     </section>
 
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section__header reveal-on-scroll">
-          <div class="section__eyebrow">Platform Capabilities</div>
-          <h2 class="section__title">Analyze Mode vs Repair Mode</h2>
-        </div>
-
-        <div class="comparison-wrap reveal-on-scroll">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th class="comparison-col--active">
-                  <span class="comparison-th">
-                    <span>Analyze Mode</span>
-                    <span class="badge badge--success">Available Now</span>
-                  </span>
-                </th>
-                <th>
-                  <span class="comparison-th">
-                    <span>Repair Mode</span>
-                    <span class="badge badge--primary">Coming Soon</span>
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Real Chromium Testing</td>
-                <td class="comparison-col--active">9 automated modules across 3 viewports</td>
-                <td>Pre-patch &amp; post-patch Playwright verification</td>
-              </tr>
-              <tr>
-                <td>Health Scoring &amp; Evidence</td>
-                <td class="comparison-col--active">Deterministic 0–100 score, screenshots &amp; JSON export</td>
-                <td>Regression diff comparison against baseline report</td>
-              </tr>
-              <tr>
-                <td>AI Diagnosis</td>
-                <td class="comparison-col--active">Gemini root-cause &amp; troubleshooting guidance</td>
-                <td>AST + source-mapped code patches &amp; PR creation</td>
-              </tr>
-              <tr>
-                <td>Codebase Access</td>
-                <td class="comparison-col--active">Zero repository access required</td>
-                <td>Scoped GitHub OAuth with human approval gate</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <section class="section">
       <div class="container">
         <div class="section__header reveal-on-scroll">
@@ -533,7 +471,6 @@
           <ul class="site-footer__list">
             <li><a href="#features" class="site-footer__link">9 Diagnostic Modules</a></li>
             <li><a href="#how-it-works" class="site-footer__link">How It Works</a></li>
-            <li><a href="/repair.html" class="site-footer__link">Repair Mode (Coming Soon)</a></li>
           </ul>
         </div>
         <div>

@@ -685,10 +685,15 @@
   }
 
   /* Full-width Issue Details Drawer on Mobile */
+  .drawer-backdrop {
+    padding: var(--space-3);
+  }
+
   .issue-drawer {
-    width: 100vw;
-    max-width: 100vw;
-    border-left: none;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - var(--space-6));
+    border-radius: var(--radius-lg);
   }
 
   .issue-drawer__header,

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan History — FixPilot</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/history.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="/js/history.js"></script>
+</head>
+<body data-page="history">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
+        <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="histLogoBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#141822"/>
+              <stop offset="100%" stop-color="#090B10"/>
+            </linearGradient>
+            <linearGradient id="histLogoGrad" x1="10" y1="10" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#A78BFA"/>
+              <stop offset="52%" stop-color="#7C6CFF"/>
+              <stop offset="100%" stop-color="#45D8FF"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#histLogoBg)" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
+          <path d="M8.5 12V8.5H12M24 8.5H27.5V12M8.5 24V27.5H12" stroke="rgba(255,255,255,0.28)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.5 12.5H24M12.5 18.5H20.5M12.5 12.5V25" stroke="url(#histLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24.5" cy="24.5" r="3.1" fill="#45D8FF" fill-opacity="0.16" stroke="#45D8FF" stroke-width="1.4"/>
+          <circle cx="24.5" cy="24.5" r="1.1" fill="#45D8FF"/>
+        </svg>
+        <span>FixPilot</span>
+        <span class="brand-logo__tag">History</span>
+      </a>
+
+      <nav id="site-nav" class="site-nav" aria-label="Primary Navigation">
+        <a href="/index.html" class="site-nav__link">New Scan</a>
+        <a href="/history.html" class="site-nav__link is-active">Scan History</a>
+        <a href="/repair.html" class="site-nav__link">Repair Mode</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a href="/index.html" class="btn btn--primary btn--sm">Run New Scan</a>
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="history-page bg-grid-pattern">
+    <div class="container">
+      <div class="history-header">
+        <div>
+          <div class="history-header__badges">
+            <span class="badge badge--cyan">Local Browser Ledger (Max 10 Scans)</span>
+            <span id="history-count-pill" class="badge badge--neutral tabular-nums">0 Saved</span>
+          </div>
+          <h1 class="history-header__title">Scan History</h1>
+          <p class="history-header__desc">
+            Inspect recent website health scores, jump straight back into diagnostic reports, or trigger a fresh verification run.
+          </p>
+        </div>
+
+        <div class="history-header__actions">
+          <button type="button" id="clear-history-btn" class="btn btn--danger btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span>Clear History</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="history-toolbar card">
+        <div class="history-search-wrap">
+          <svg class="history-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <label for="history-search" class="sr-only">Filter scans by URL or Scan ID</label>
+          <input id="history-search" type="search" class="input history-search-input" placeholder="Filter by target URL or scan ID...">
+        </div>
+
+        <select id="history-status-filter" class="select" aria-label="Filter by status">
+          <option value="all">All Statuses</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="PARTIAL">Partial</option>
+        </select>
+
+        <select id="history-score-filter" class="select" aria-label="Filter by score band">
+          <option value="all">All Health Bands</option>
+          <option value="excellent">Excellent (90–100)</option>
+          <option value="good">Good (75–89)</option>
+          <option value="needs_improvement">Needs Improvement (50–74)</option>
+          <option value="poor">Poor (&lt; 50)</option>
+          <option value="insufficient">Insufficient Data</option>
+        </select>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+
+      <div id="history-empty" class="empty-state history-empty" hidden>
+        <div class="history-empty__art" aria-hidden="true">
+          <svg viewBox="0 0 180 112" fill="none">
+            <rect x="14" y="14" width="152" height="84" rx="12" fill="#090B10" stroke="rgba(255,255,255,0.1)"/>
+            <rect x="28" y="30" width="68" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="28" y="46" width="104" height="6" rx="3" fill="rgba(255,255,255,0.05)"/>
+            <rect x="28" y="64" width="44" height="18" rx="6" fill="rgba(124,108,255,0.14)" stroke="rgba(124,108,255,0.35)"/>
+            <circle cx="136" cy="56" r="20" fill="rgba(69,216,255,0.07)" stroke="rgba(69,216,255,0.28)" stroke-dasharray="4 3"/>
+            <path d="M136 46v10l6 4" stroke="#45D8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="empty-state__title">No Diagnostic Scans Found</h2>
+        <p class="empty-state__desc">
+          Launch a website analysis from the home page to store a sanitized diagnostic summary in your local ledger.
+        </p>
+        <a href="/index.html" class="btn btn--primary">Start Your First Scan</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__bottom" style="border-top: none; padding-top: 0;">
+        <span>FixPilot Scan Ledger — Stored locally in browser storage (max 10 entries)</span>
+        <span><a href="/index.html" class="site-footer__link">Launch New Diagnostic Scan</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Repair Mode — Architectural Roadmap Preview
+   ========================================================================== */
+
+.repair-page {
+  position: relative;
+  padding: clamp(48px, 6vw, 80px) 0 var(--space-16);
+  overflow: hidden;
+}
+
+.repair-aura {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(880px, 115vw);
+  height: 400px;
+  background: radial-gradient(ellipse 60% 50% at 50% 35%, rgba(124, 108, 255, 0.16), rgba(69, 216, 255, 0.06) 52%, transparent 75%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.repair-hero {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto var(--space-14);
+  text-align: center;
+}
+
+.repair-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(124, 108, 255, 0.12);
+  border: 1px solid rgba(124, 108, 255, 0.34);
+  color: var(--accent-violet);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  box-shadow: var(--shadow-inset-top);
+}
+
+.repair-hero__title {
+  font-size: var(--text-4xl);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.repair-hero__accent {
+  background: linear-gradient(125deg, #F5F7FA 8%, #C4B5FD 50%, #45D8FF 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.repair-hero__desc {
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  max-width: 60ch;
+  margin: 0 auto var(--space-7, 28px);
+  line-height: 1.65;
+}
+
+.repair-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Pipeline Section */
+.repair-pipeline-wrap {
+  position: relative;
+  z-index: 1;
+  margin-bottom: var(--space-12);
+}
+
+.repair-section-head {
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+
+.repair-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  margin-bottom: var(--space-2);
+}
+
+.repair-section-title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.repair-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: linear-gradient(180deg, rgba(20, 24, 34, 0.78) 0%, var(--surface-primary) 100%);
+}
+
+.pipeline-step--featured {
+  border-color: rgba(124, 108, 255, 0.34);
+  background: linear-gradient(180deg, rgba(124, 108, 255, 0.12) 0%, var(--surface-primary) 100%);
+}
+
+.pipeline-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pipeline-step__num {
+  font-size: 11px;
+  color: var(--accent-cyan);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pipeline-step__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--background-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pipeline-step__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pipeline-step--featured .pipeline-step__icon {
+  color: var(--accent-violet);
+  border-color: rgba(124, 108, 255, 0.35);
+}
+
+.pipeline-step__title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pipeline-step__desc {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Handoff Architecture Card */
+.repair-handoff-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-8);
+  background: linear-gradient(180deg, rgba(20, 24, 34, 0.85) 0%, var(--surface-primary) 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.repair-handoff__title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.repair-handoff__desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: var(--space-4);
+}
+
+.repair-handoff__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-6);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.repair-handoff__list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.handoff-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(69, 216, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.repair-handoff__visual {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.repair-handoff__visual img {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 680px) {
+  .repair-handoff-card {
+    padding: var(--space-5);
+  }
+}

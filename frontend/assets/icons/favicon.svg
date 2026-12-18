@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fpFavBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141822"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="fpFavGrad" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="52%" stop-color="#7C6CFF"/>
+      <stop offset="100%" stop-color="#45D8FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#fpFavBg)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <path d="M16 21V16H21M43 16H48V21M16 43V48H21" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 22H42M22 33H36M22 22V44" stroke="url(#fpFavGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="43" cy="43" r="5" fill="#45D8FF" fill-opacity="0.16" stroke="#45D8FF" stroke-width="2"/>
+  <circle cx="43" cy="43" r="1.8" fill="#45D8FF"/>
+</svg>

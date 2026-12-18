@@ -1,0 +1,37 @@
+{
+  "name": "fixpilot",
+  "version": "1.0.0",
+  "description": "FixPilot — Your AI Website Engineer (Phase 1: Analyze Mode)",
+  "type": "module",
+  "main": "backend/server.js",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "dev": "node scripts/dev.js",
+    "start": "node backend/server.js",
+    "start:demo": "node demo-store/server.js",
+    "test": "vitest run tests/unit tests/integration",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "vitest run tests/e2e --testTimeout=120000"
+  },
+  "keywords": [
+    "website-testing",
+    "diagnostics",
+    "playwright",
+    "gemini",
+    "saas"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "latest",
+    "dotenv": "latest",
+    "express": "^5.1.0",
+    "express-rate-limit": "latest",
+    "helmet": "latest",
+    "playwright": "latest",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "vitest": "latest"
+  }
+}

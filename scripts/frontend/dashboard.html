@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostics Dashboard — FixPilot</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body data-page="dashboard">
+  <div class="dashboard-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="dash-sidebar" class="dash-sidebar" aria-label="Dashboard Navigation">
+      <div class="dash-sidebar__head">
+        <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
+          <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dashLogoGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7C6CFF"/>
+                <stop offset="55%" stop-color="#5B8CFF"/>
+                <stop offset="100%" stop-color="#45D8FF"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0D1017" stroke="rgba(255,255,255,0.12)" stroke-width="1.25"/>
+            <path d="M11 11H24.5M11 17.5H20.5M11 11V25" stroke="url(#dashLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="23.5" r="3.2" fill="#45D8FF" fill-opacity="0.18" stroke="#45D8FF" stroke-width="1.5"/>
+            <path d="M24 18.8V20.2M24 26.8V28.2M19.3 23.5H20.7M27.3 23.5H28.7" stroke="#45D8FF" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span>FixPilot</span>
+          <span class="brand-logo__tag">Lab</span>
+        </a>
+        <button type="button" id="dash-sidebar-close" class="dash-sidebar__close" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <nav class="dash-nav" aria-label="Report Sections">
+        <div class="dash-nav__group">
+          <div class="dash-nav__group-label">Diagnostics</div>
+
+          <button type="button" class="dash-nav__item is-active" data-section="overview">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span>Overview</span>
+            </span>
+          </button>
+
+          <button type="button" class="dash-nav__item" data-section="issues">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>All Issues</span>
+            </span>
+            <span class="dash-nav__count tabular-nums" id="nav-count-all">0</span>
+          </button>
+
+          <button type="button" class="dash-nav__item" data-section="functionality">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Functionality</span>
+            </span>
+            <span class="dash-nav__count tabular-nums" id="nav-count-functionality">0</span>
+          </button>
+
+          <button type="button" class="dash-nav__item" data-section="network">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>Network</span>
+            </span>
+            <span class="dash-nav__count tabular-nums" id="nav-count-network">0</span>
+          </button>
+        </div>
+
+        <div class="dash-nav__group">
+          <div class="dash-nav__group-label">Telemetry &amp; Layout</div>
+
+          <button type="button" class="dash-nav__item" data-section="performance">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              <span>Performance</span>
+            </span>
+          </button>
+
+          <button type="button" class="dash-nav__item" data-section="responsiveness">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span>Responsiveness</span>
+            </span>
+          </button>
+
+          <button type="button" class="dash-nav__item" data-section="screenshots">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Screenshots</span>
+            </span>
+            <span class="dash-nav__count tabular-nums" id="nav-count-screenshots">0</span>
+          </button>
+        </div>
+
+        <div class="dash-nav__group">
+          <div class="dash-nav__group-label">Intelligence &amp; Archive</div>
+
+          <button type="button" class="dash-nav__item" data-section="ai-insights">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M12 3l1.9 5.3L19.2 10l-5.3 1.9L12 17.2l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/><path d="M19 3v3M20.5 4.5h-3M5 17v2.5M6.25 18.25h-2.5"/></svg>
+              <span>AI Insights</span>
+            </span>
+          </button>
+
+          <a href="/history.html" class="dash-nav__item">
+            <span class="dash-nav__left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Scan History</span>
+            </span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="dash-sidebar__footer">
+        <a href="/index.html" class="btn btn--secondary btn--sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Website Scan</span>
+        </a>
+        <a href="/repair.html" class="btn btn--ghost btn--sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Repair Mode</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="dash-topbar__left">
+          <button type="button" id="dash-menu-btn" class="dash-menu-btn" aria-label="Open sidebar navigation" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="dash-target-info">
+            <div class="dash-target-pill">
+              <svg class="dash-target-pill__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span class="dash-target-url" id="dash-target-url">Loading diagnostic report...</span>
+            </div>
+            <div class="dash-target-meta">
+              <span class="dash-scan-time" id="dash-scan-time">—</span>
+              <span class="badge badge--primary" id="dash-mode-badge">Analyze Mode</span>
+              <span class="badge badge--neutral" id="dash-status-badge">Loading</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-topbar__actions">
+          <button type="button" id="rescan-btn" class="btn btn--secondary btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Rescan</span>
+          </button>
+          <button type="button" id="export-report-btn" class="btn btn--secondary btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Report</span>
+          </button>
+          <button type="button" id="retry-ai-btn" class="btn btn--primary btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.3L19.2 10l-5.3 1.9L12 17.2l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/></svg>
+            <span>Retry AI Diagnosis</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="dash-content" id="dash-content">
+        <div id="dash-empty-state" class="empty-state" hidden></div>
+
+        <div id="insufficient-data-banner" class="banner banner--warning" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>
+            <strong>Insufficient Data for Reliable Health Score</strong>
+            <div class="text-xs" id="insufficient-data-reason" style="margin-top: 2px;"></div>
+          </div>
+        </div>
+
+        <div id="critical-warnings-banner" class="banner banner--danger" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>Critical Runtime &amp; Functional Warnings Detected</strong>
+            <div class="text-xs" id="critical-warnings-list" style="margin-top: 4px;"></div>
+          </div>
+        </div>
+
+        <div id="cached-notice-banner" class="banner banner--info" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Viewing Cached Local Summary</strong>
+            <div class="text-xs" style="margin-top: 2px;">
+              The full backend report has expired from server memory. Run a Rescan to generate fresh live telemetry and screenshots.
+            </div>
+          </div>
+        </div>
+
+        <div id="dash-report-body">
+          <section id="section-overview" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h1 class="dash-section__title">Diagnostic Overview</h1>
+                <p class="text-xs text-secondary">Deterministic Chromium telemetry &amp; weighted health scoring</p>
+              </div>
+              <button type="button" id="score-breakdown-btn" class="btn btn--secondary btn--sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>View Score Breakdown</span>
+              </button>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-card--score">
+                <div class="health-ring-wrap" aria-label="Health Score Gauge">
+                  <svg class="health-ring-svg" viewBox="0 0 100 100">
+                    <circle class="health-ring__bg" cx="50" cy="50" r="42"></circle>
+                    <circle id="health-ring-progress" class="health-ring__progress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                  </svg>
+                  <div class="health-ring__center">
+                    <div class="health-ring__number tabular-nums" id="health-score-number">—</div>
+                    <div class="health-ring__unit">/ 100</div>
+                  </div>
+                </div>
+                <div class="kpi-score-meta">
+                  <div class="kpi-card__label">Website Health Score</div>
+                  <div class="kpi-score-badge-row">
+                    <span id="health-classification-badge" class="badge badge--neutral">Pending</span>
+                  </div>
+                  <div class="kpi-card__sub" id="health-score-sub">Weighted across 9 browser modules</div>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-card__head">
+                  <span class="kpi-card__label">Total Issues</span>
+                  <span class="kpi-card__icon kpi-card__icon--primary" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  </span>
+                </div>
+                <div class="kpi-card__value tabular-nums" id="kpi-total-issues">0</div>
+                <div class="kpi-card__sub" id="kpi-issues-sub">Confirmed &amp; needs review</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-card__head">
+                  <span class="kpi-card__label">Critical Issues</span>
+                  <span class="kpi-card__icon kpi-card__icon--danger" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  </span>
+                </div>
+                <div class="kpi-card__value text-danger tabular-nums" id="kpi-critical-issues">0</div>
+                <div class="kpi-card__sub">Immediate attention needed</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-card__head">
+                  <span class="kpi-card__label">Page Load Time</span>
+                  <span class="kpi-card__icon kpi-card__icon--cyan" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                </div>
+                <div class="kpi-card__value tabular-nums" id="kpi-load-time">—</div>
+                <div class="kpi-card__sub">Laboratory Measurement</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-card__head">
+                  <span class="kpi-card__label">Failed Requests</span>
+                  <span class="kpi-card__icon kpi-card__icon--warning" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  </span>
+                </div>
+                <div class="kpi-card__value text-warning tabular-nums" id="kpi-failed-requests">0</div>
+                <div class="kpi-card__sub">HTTP 4xx/5xx &amp; aborted</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-card__head">
+                  <span class="kpi-card__label">Testing Coverage</span>
+                  <span class="kpi-card__icon kpi-card__icon--success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </span>
+                </div>
+                <div class="kpi-card__value text-success tabular-nums" id="kpi-coverage">0%</div>
+                <div class="kpi-card__sub" id="kpi-coverage-sub">0 / 9 measurable modules</div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="card chart-card">
+                <div class="card__header">
+                  <div>
+                    <h2 class="card__title">Issue Severity Breakdown</h2>
+                    <p class="card__subtitle">Distribution by impact level</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="severity-chart"></canvas>
+                </div>
+                <div id="severity-chart-fallback" class="chart-fallback" hidden></div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card__header">
+                  <div>
+                    <h2 class="card__title">Module Score Breakdown</h2>
+                    <p class="card__subtitle">Score per diagnostic category (0–100)</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="category-chart"></canvas>
+                </div>
+                <div id="category-chart-fallback" class="chart-fallback" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-performance" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h2 class="dash-section__title">Performance &amp; Core Web Vitals</h2>
+                <p class="text-xs text-secondary">Controlled headless Chromium telemetry</p>
+              </div>
+              <span class="badge badge--cyan">Laboratory Measurement</span>
+            </div>
+
+            <div id="perf-metrics-grid" class="perf-grid"></div>
+            <div id="perf-resources-summary" class="card"></div>
+          </section>
+
+          <section id="section-responsiveness" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h2 class="dash-section__title">Viewport Responsiveness</h2>
+                <p class="text-xs text-secondary">Mobile (390×844), Tablet (768×1024), and Desktop (1440×900) layout checks</p>
+              </div>
+            </div>
+            <div id="device-previews-grid" class="device-grid"></div>
+          </section>
+
+          <section id="section-modules" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h2 class="dash-section__title">Testing Module Coverage</h2>
+                <p class="text-xs text-secondary">Per-module pass/fail audit counts across the 9 diagnostic checks</p>
+              </div>
+            </div>
+            <div id="module-summary-grid" class="module-summary-grid"></div>
+          </section>
+
+          <section id="section-issues" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h2 class="dash-section__title">Discovered Issues</h2>
+                <p class="text-xs text-secondary" id="issues-count-label">Showing 0 issues</p>
+              </div>
+            </div>
+
+            <div class="issues-toolbar">
+              <div class="search-input-wrap">
+                <svg class="search-input-wrap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="issue-search" type="search" class="input" placeholder="Search title, selector, URL...">
+              </div>
+              <select id="filter-severity" class="select" aria-label="Filter by severity">
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <select id="filter-category" class="select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="filter-verification" class="select" aria-label="Filter by verification status">
+                <option value="all">All Verification</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="needs_review">Needs Review</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+              <select id="issue-sort" class="select" aria-label="Sort issues">
+                <option value="severity">Sort: Severity</option>
+                <option value="category">Sort: Category</option>
+                <option value="verification">Sort: Verification</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="issues-table">
+                <thead>
+                  <tr>
+                    <th>Issue &amp; Element</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Verification</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="issues-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="issues-pagination" class="pagination-bar"></div>
+          </section>
+
+          <section id="section-ai-insights" class="dash-section ai-section">
+            <div class="dash-section__head">
+              <div class="ai-section__title-group">
+                <span class="ai-sparkle-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.3L19.2 10l-5.3 1.9L12 17.2l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/><path d="M19 3v3M20.5 4.5h-3M5 17v2.5M6.25 18.25h-2.5"/></svg>
+                </span>
+                <div>
+                  <h2 class="dash-section__title">AI Diagnostic Insights</h2>
+                  <p class="text-xs text-secondary" id="ai-model-label">Grounded solely on verified Chromium findings</p>
+                </div>
+              </div>
+              <span class="badge badge--primary" id="ai-source-badge">Analyzing</span>
+            </div>
+
+            <div class="card ai-executive-card">
+              <div class="ai-executive-card__header">
+                <span class="detail-block__label">Executive Engineering Summary</span>
+                <span class="ai-executive-card__tag">Evidence-Grounded</span>
+              </div>
+              <p class="ai-executive-card__body" id="ai-executive-summary">Loading diagnosis...</p>
+            </div>
+
+            <div class="ai-grid">
+              <div class="card ai-panel">
+                <div class="ai-panel__head">
+                  <h3 class="card__title">Highest Priority Problems</h3>
+                  <span class="ai-panel__tag">Impact</span>
+                </div>
+                <div id="ai-priority-list" class="ai-list"></div>
+              </div>
+              <div class="card ai-panel">
+                <div class="ai-panel__head">
+                  <h3 class="card__title">Recommended Repair Order</h3>
+                  <span class="ai-panel__tag">Sequence</span>
+                </div>
+                <div id="ai-repair-order" class="ai-list"></div>
+              </div>
+              <div class="card ai-panel">
+                <div class="ai-panel__head">
+                  <h3 class="card__title">Possible Root Causes</h3>
+                  <span class="ai-panel__tag">Diagnostics</span>
+                </div>
+                <div id="ai-root-causes" class="ai-list"></div>
+              </div>
+              <div class="card ai-panel">
+                <div class="ai-panel__head">
+                  <h3 class="card__title">Improvement Recommendations</h3>
+                  <span class="ai-panel__tag">Hardening</span>
+                </div>
+                <div id="ai-recommendations" class="ai-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-screenshots" class="dash-section">
+            <div class="dash-section__head">
+              <div>
+                <h2 class="dash-section__title">Screenshot Evidence Gallery</h2>
+                <p class="text-xs text-secondary">Click any capture to inspect full resolution</p>
+              </div>
+            </div>
+            <div id="screenshots-gallery" class="screenshots-grid"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Issue Details Slide-Over Drawer -->
+  <div id="issue-drawer-backdrop" class="drawer-backdrop" hidden>
+    <aside class="issue-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-issue-title">
+      <div class="issue-drawer__header">
+        <div class="issue-drawer__head-meta">
+          <div id="drawer-issue-badges" class="issue-drawer__badges"></div>
+          <h2 id="drawer-issue-title" class="modal__title">Issue Details</h2>
+        </div>
+        <button type="button" id="issue-drawer-close" class="modal__close" aria-label="Close issue details">&times;</button>
+      </div>
+      <div id="issue-drawer-body" class="issue-drawer__body"></div>
+      <div class="issue-drawer__footer">
+        <span class="text-xs text-muted">Automated source patch workflow</span>
+        <button type="button" class="btn btn--secondary btn--sm" disabled title="Available in Repair Mode">
+          Repair with AI (Coming Soon)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Score Breakdown Modal -->
+  <div id="score-breakdown-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="score-modal-title">
+      <div class="modal__header">
+        <h2 id="score-modal-title" class="modal__title">Health Score Breakdown</h2>
+        <button type="button" id="score-breakdown-close" class="modal__close" aria-label="Close score breakdown">&times;</button>
+      </div>
+      <div id="score-breakdown-body"></div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" hidden>
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <div class="modal__header">
+        <h2 id="lightbox-caption" class="modal__title">Screenshot Evidence</h2>
+        <button type="button" id="lightbox-close" class="modal__close" aria-label="Close screenshot preview">&times;</button>
+      </div>
+      <img id="lightbox-image" src="" alt="Screenshot evidence preview" class="lightbox-image">
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" fill="none">
+  <defs>
+    <linearGradient id="rpBg" x1="0" y1="0" x2="520" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10131A"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="rpBeam" x1="40" y1="68" x2="480" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C6CFF"/>
+      <stop offset="50%" stop-color="#5B8CFF"/>
+      <stop offset="100%" stop-color="#45D8FF"/>
+    </linearGradient>
+    <linearGradient id="rpCardAccent" x1="194" y1="30" x2="326" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(124,108,255,0.22)"/>
+      <stop offset="100%" stop-color="rgba(69,216,255,0.08)"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="518" height="278" rx="16" fill="url(#rpBg)" stroke="rgba(255,255,255,0.09)"/>
+  <line x1="16" y1="1.5" x2="504" y2="1.5" stroke="rgba(255,255,255,0.12)" stroke-linecap="round"/>
+
+  <!-- Subtle architectural header bar -->
+  <circle cx="24" cy="20" r="3.5" fill="#FB7185" fill-opacity="0.65"/>
+  <circle cx="36" cy="20" r="3.5" fill="#FBBF24" fill-opacity="0.65"/>
+  <circle cx="48" cy="20" r="3.5" fill="#34D399" fill-opacity="0.65"/>
+  <text x="68" y="23.5" fill="#768092" font-family="JetBrains Mono, monospace" font-size="10">repair-pipeline.yaml — roadmap</text>
+  <rect x="404" y="11" width="96" height="18" rx="9" fill="rgba(124,108,255,0.14)" stroke="rgba(124,108,255,0.35)"/>
+  <text x="415" y="23" fill="#A78BFA" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">COMING SOON</text>
+  <line x1="1" y1="36" x2="519" y2="36" stroke="rgba(255,255,255,0.06)"/>
+
+  <!-- 3-Stage Pipeline Nodes -->
+  <rect x="24" y="54" width="136" height="66" rx="11" fill="#141822" stroke="rgba(255,255,255,0.09)"/>
+  <text x="38" y="76" fill="#768092" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">01 / SOURCE</text>
+  <text x="38" y="96" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">GitHub OAuth</text>
+  <text x="38" y="110" fill="#A1A8B5" font-family="JetBrains Mono, monospace" font-size="9">main @ 8f3a1c</text>
+
+  <path d="M164 87H188" stroke="url(#rpBeam)" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="186,83 192,87 186,91" fill="#5B8CFF"/>
+
+  <rect x="192" y="54" width="136" height="66" rx="11" fill="url(#rpCardAccent)" stroke="rgba(124,108,255,0.45)"/>
+  <text x="206" y="76" fill="#45D8FF" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">02 / SYNTHESIS</text>
+  <text x="206" y="96" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">AST + AI Patch</text>
+  <text x="206" y="110" fill="#C4B5FD" font-family="JetBrains Mono, monospace" font-size="9">3 hunks mapped</text>
+
+  <path d="M332 87H356" stroke="url(#rpBeam)" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="354,83 360,87 354,91" fill="#45D8FF"/>
+
+  <rect x="360" y="54" width="136" height="66" rx="11" fill="#141822" stroke="rgba(52,211,153,0.32)"/>
+  <text x="374" y="76" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">03 / VERIFY</text>
+  <text x="374" y="96" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Playwright PR</text>
+  <text x="374" y="110" fill="#A1A8B5" font-family="JetBrains Mono, monospace" font-size="9">9/9 modules pass</text>
+
+  <!-- Unified Diff Panel -->
+  <rect x="24" y="138" width="472" height="118" rx="11" fill="#050608" stroke="rgba(255,255,255,0.08)"/>
+  <rect x="25" y="139" width="470" height="28" rx="10" fill="#0D1017"/>
+  <line x1="25" y1="167" x2="495" y2="167" stroke="rgba(255,255,255,0.06)"/>
+  <text x="38" y="157" fill="#45D8FF" font-family="JetBrains Mono, monospace" font-size="10.5">src/checkout/telemetry.js</text>
+  <text x="412" y="157" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="9.5">+1 -1 verified</text>
+
+  <rect x="30" y="182" width="460" height="22" rx="4" fill="rgba(251,113,133,0.10)"/>
+  <text x="40" y="197" fill="#FDA4AF" font-family="JetBrains Mono, monospace" font-size="10.5">- const payload = buildCheckoutTelemetryPayload(cart);</text>
+
+  <rect x="30" y="210" width="460" height="22" rx="4" fill="rgba(52,211,153,0.10)"/>
+  <text x="40" y="225" fill="#6EE7B7" font-family="JetBrains Mono, monospace" font-size="10.5">+ const payload = createCheckoutTelemetryPayload(cart);</text>
+
+  <text x="40" y="247" fill="#768092" font-family="JetBrains Mono, monospace" font-size="9.5">Verification: click #checkout-btn -> 0 console errors, 0 uncaught exceptions</text>
+</svg>

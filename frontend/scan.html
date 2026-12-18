@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Scan Progress — FixPilot</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/scanner.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="/js/scanner.js"></script>
+</head>
+<body data-page="scanner">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/index.html" class="brand-logo" aria-label="FixPilot Home">
+        <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="scanLogoGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7C6CFF"/>
+              <stop offset="55%" stop-color="#5B8CFF"/>
+              <stop offset="100%" stop-color="#45D8FF"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0D1017" stroke="rgba(255,255,255,0.12)" stroke-width="1.25"/>
+          <path d="M9 10.5V7.5H12M24 7.5H27V10.5M9 25.5V28.5H12" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 12H24.5M12 18H20.5M12 12V25" stroke="url(#scanLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="24" r="3.25" fill="rgba(69,216,255,0.18)" stroke="#45D8FF" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="1.1" fill="#45D8FF"/>
+        </svg>
+        <span>FixPilot</span>
+        <span class="brand-logo__tag">Live Scan</span>
+      </a>
+
+      <nav id="site-nav" class="site-nav" aria-label="Primary Navigation">
+        <a href="/index.html" class="site-nav__link">New Scan</a>
+        <a href="/history.html" class="site-nav__link">Scan History</a>
+        <a href="/repair.html" class="site-nav__link">Repair Mode</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a href="/index.html" class="btn btn--ghost btn--sm">Back to Home</a>
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scanner-page bg-grid-pattern">
+    <div class="container">
+      <div class="scanner-top">
+        <div class="scanner-target">
+          <div class="scanner-target__meta">
+            <div class="badge badge--cyan" id="scan-status-badge">
+              <span class="status-dot is-pulsing"></span>
+              <span>CONNECTING</span>
+            </div>
+            <div class="scanner-target__id mono tabular-nums" id="scan-id-label">Scan ID: —</div>
+          </div>
+          <h1 class="scanner-target__url" id="scan-target-url">Loading scan session...</h1>
+        </div>
+
+        <div class="scanner-actions">
+          <a href="/dashboard.html" id="view-report-btn" class="btn btn--primary" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span>Open Dashboard</span>
+          </a>
+          <button type="button" id="cancel-scan-btn" class="btn btn--danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span>Cancel Scan</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="scan-recovery-panel" class="scanner-recovery" hidden></div>
+
+      <div class="scanner-grid" id="scanner-workspace" data-scanning="true">
+        <div class="scanner-main">
+          <!-- 1. Live Website Preview Viewport -->
+          <section class="card preview-card">
+            <div class="card__header">
+              <div class="preview-card__title-group">
+                <h2 class="card__title">Live Website Preview</h2>
+                <p class="card__subtitle">Isolated Playwright Chromium diagnostic session</p>
+              </div>
+              <span class="badge badge--primary" id="target-mode-badge">Analyze Mode</span>
+            </div>
+
+            <div class="target-preview-card__frame" id="target-preview-frame" data-scanning="true">
+              <div class="target-preview-card__bar">
+                <div class="browser-dots" aria-hidden="true">
+                  <span class="browser-dot"></span>
+                  <span class="browser-dot"></span>
+                  <span class="browser-dot"></span>
+                </div>
+                <div class="browser-address-bar">
+                  <span class="status-dot is-pulsing text-success" id="preview-live-dot"></span>
+                  <span class="browser-address-url" id="target-preview-url">about:blank</span>
+                </div>
+                <span class="browser-engine-tag">Chromium</span>
+              </div>
+
+              <div class="target-preview-card__viewport">
+                <!-- Precision scanning beam overlay (active only while data-scanning="true") -->
+                <div class="scan-beam" aria-hidden="true"></div>
+
+                <!-- Subtle diagnostic wireframe backdrop -->
+                <div class="viewport-blueprint" aria-hidden="true">
+                  <div class="blueprint-nav">
+                    <span class="blueprint-pill blueprint-pill--sm"></span>
+                    <div class="blueprint-nav__links">
+                      <span class="blueprint-pill"></span>
+                      <span class="blueprint-pill"></span>
+                      <span class="blueprint-pill"></span>
+                    </div>
+                  </div>
+                  <div class="blueprint-body">
+                    <div class="blueprint-hero">
+                      <span class="blueprint-line blueprint-line--title"></span>
+                      <span class="blueprint-line blueprint-line--sub"></span>
+                      <div class="blueprint-blocks">
+                        <span class="blueprint-block"></span>
+                        <span class="blueprint-block"></span>
+                        <span class="blueprint-block"></span>
+                      </div>
+                    </div>
+                    <div class="blueprint-probe-grid">
+                      <div class="blueprint-probe"><span>DOM</span></div>
+                      <div class="blueprint-probe"><span>NET</span></div>
+                      <div class="blueprint-probe"><span>CLS</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Foreground live telemetry -->
+                <div class="viewport-telemetry">
+                  <div class="viewport-telemetry__eyebrow">
+                    <span class="telemetry-pulse-ring" aria-hidden="true"></span>
+                    <span>Active Execution Stage</span>
+                  </div>
+                  <div class="viewport-telemetry__stage" id="target-preview-stage">Waiting for browser navigation event...</div>
+                  <p class="viewport-telemetry__detail" id="target-preview-detail">
+                    Observing console errors, failed network requests, DOM integrity, and Core Web Vitals.
+                  </p>
+                </div>
+
+                <div class="target-preview-card__meta">
+                  <span class="badge badge--neutral" id="target-policy-badge">Policy: Verified</span>
+                  <span class="badge badge--neutral" id="sse-connection-badge">SSE: Connecting</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Overall Progress & Telemetry Bar -->
+          <section class="card progress-card">
+            <div class="progress-header">
+              <div class="progress-header__info">
+                <div class="progress-eyebrow">Current Testing Module</div>
+                <div class="progress-stage-label" id="current-stage-label">Initializing diagnostic pipeline...</div>
+              </div>
+
+              <div class="progress-ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 60 60" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="scannerRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#7C6CFF"/>
+                      <stop offset="55%" stop-color="#5B8CFF"/>
+                      <stop offset="100%" stop-color="#45D8FF"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="30" cy="30" r="24"/>
+                  <circle class="progress-ring__fill" id="scanner-ring-progress" cx="30" cy="30" r="24"/>
+                </svg>
+                <div class="progress-percent tabular-nums" id="progress-percent">0%</div>
+              </div>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="scanner-metrics">
+              <div class="scanner-metric">
+                <div class="scanner-metric__top">
+                  <span class="scanner-metric__label">Elapsed Time</span>
+                  <svg class="scanner-metric__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                </div>
+                <div class="scanner-metric__value tabular-nums" id="metric-elapsed">0s</div>
+              </div>
+
+              <div class="scanner-metric">
+                <div class="scanner-metric__top">
+                  <span class="scanner-metric__label">Issues Found</span>
+                  <svg class="scanner-metric__icon text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="scanner-metric__value text-warning tabular-nums" id="metric-issues">0</div>
+              </div>
+
+              <div class="scanner-metric">
+                <div class="scanner-metric__top">
+                  <span class="scanner-metric__label">Completed Checks</span>
+                  <svg class="scanner-metric__icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="scanner-metric__value text-success tabular-nums" id="metric-completed">0</div>
+              </div>
+
+              <div class="scanner-metric">
+                <div class="scanner-metric__top">
+                  <span class="scanner-metric__label">Remaining Checks</span>
+                  <svg class="scanner-metric__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                </div>
+                <div class="scanner-metric__value tabular-nums" id="metric-remaining">15</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Real-Time Issues Feed -->
+          <section class="card live-feed-card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Live Issues Stream</h2>
+                <p class="card__subtitle">Real-time confirmed and review-flagged findings</p>
+              </div>
+              <span class="badge badge--neutral tabular-nums" id="live-feed-count">0 events</span>
+            </div>
+
+            <div id="live-issues-feed" class="live-feed">
+              <div class="live-feed__empty" id="live-feed-empty">
+                <span class="live-feed__empty-dot" aria-hidden="true"></span>
+                <span>Listening for findings from Playwright testing modules...</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: 15-Stage Diagnostic Pipeline -->
+        <aside class="card pipeline-card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Diagnostic Pipeline</h2>
+              <p class="card__subtitle">Weighted 15-stage real-time execution</p>
+            </div>
+            <span class="badge badge--neutral tabular-nums" id="stages-progress-badge">0 / 15</span>
+          </div>
+          <ul id="stages-checklist" class="stages-list"></ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

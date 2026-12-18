@@ -106,9 +106,73 @@ export function animateStaggerCards(selectorOrElements, options = {}) {
   });
 }
 
+export function initAmbientEffects() {
+  if (prefersReducedMotion()) return;
+  const finePointer =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer) return;
+
+  let cursorRaf = 0;
+  let nextX = window.innerWidth * 0.5;
+  let nextY = window.innerHeight * 0.22;
+
+  const applyCursor = () => {
+    cursorRaf = 0;
+    document.body.style.setProperty('--cursor-x', `${Math.round(nextX)}px`);
+    document.body.style.setProperty('--cursor-y', `${Math.round(nextY)}px`);
+  };
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      nextX = e.clientX;
+      nextY = e.clientY;
+      if (!cursorRaf) {
+        cursorRaf = window.requestAnimationFrame(applyCursor);
+      }
+    },
+    { passive: true }
+  );
+
+  document.querySelectorAll('.card--interactive').forEach((card) => {
+    card.addEventListener(
+      'pointermove',
+      (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = Math.round(e.clientX - rect.left);
+        const y = Math.round(e.clientY - rect.top);
+        card.style.setProperty('--spot-x', `${x}px`);
+        card.style.setProperty('--spot-y', `${y}px`);
+      },
+      { passive: true }
+    );
+  });
+
+  const aura = document.querySelector('.hero__aura');
+  if (aura) {
+    let parallaxRaf = 0;
+    const updateParallax = () => {
+      parallaxRaf = 0;
+      const offset = Math.min(window.scrollY * 0.14, 72);
+      aura.style.marginTop = `${Math.round(offset)}px`;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!parallaxRaf) {
+          parallaxRaf = window.requestAnimationFrame(updateParallax);
+        }
+      },
+      { passive: true }
+    );
+  }
+}
+
 export function initLandingAnimations() {
   const revealEls = document.querySelectorAll('.reveal-on-scroll');
   const heroItems = document.querySelectorAll('.hero-animate');
+  const titleAccent = document.querySelector('.hero__title-accent');
 
   if (prefersReducedMotion()) {
     revealEls.forEach((el) => el.classList.add('is-visible'));
@@ -128,11 +192,25 @@ export function initLandingAnimations() {
           y: 0,
           opacity: 1,
           duration: 0.62,
-          stagger: 0.08,
+          stagger: 0.085,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         }
       );
+      if (titleAccent) {
+        window.gsap.fromTo(
+          titleAccent,
+          { y: 10, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            delay: 0.18,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
     } catch {
       heroItems.forEach((el) => {
         el.style.opacity = '';

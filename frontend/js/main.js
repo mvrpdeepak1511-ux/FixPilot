@@ -1,5 +1,5 @@
 import { createScan, getHealth } from './api.js';
-import { initLandingAnimations, prefersReducedMotion } from './animations.js';
+import { initAmbientEffects, initLandingAnimations, prefersReducedMotion } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
 import { showToast } from './notifications.js';
 import { initLucideIcons, isValidHttpUrl, normalizeUrlInput } from './utilities.js';
@@ -183,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeaderNavigation();
   initLucideIcons();
   initLandingAnimations();
+  initAmbientEffects();
   initModeSelectorIndicator();
   initFaqAccordion();
   initLandingForm();

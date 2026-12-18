@@ -53,10 +53,28 @@
 }
 
 .btn--primary {
+  position: relative;
+  overflow: hidden;
   background: var(--accent-primary);
   color: var(--text-inverse);
   border-color: var(--accent-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.btn--primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn--primary:hover:not(:disabled)::after {
+  animation: fp-cta-sheen 650ms var(--ease-out) forwards;
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -143,11 +161,36 @@
 }
 
 .card--interactive {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 0%;
   transition:
     border-color var(--transition-base),
     transform var(--transition-base),
     box-shadow var(--transition-base),
     background-color var(--transition-base);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--interactive::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--spot-x) var(--spot-y),
+      rgba(255, 230, 0, 0.08),
+      transparent 68%
+    );
+    transition: opacity var(--transition-base);
+  }
+
+  .card--interactive:hover::after {
+    opacity: 1;
+  }
 }
 
 .card--interactive:hover {

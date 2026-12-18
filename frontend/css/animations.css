@@ -71,6 +71,35 @@
   }
 }
 
+@keyframes fp-aura-drift {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateX(calc(-50% + 18px)) translateY(10px) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes fp-orb-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes fp-cta-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
 .is-pulsing {
   animation: fp-pulse 1.6s ease-in-out infinite;
 }
@@ -100,6 +129,13 @@
   opacity: 1;
   transform: translateY(0);
   will-change: auto;
+}
+
+@media (max-width: 768px) {
+  .hero__aura,
+  body::after {
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

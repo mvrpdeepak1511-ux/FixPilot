@@ -26,7 +26,7 @@ export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: parseIntEnv(process.env.PORT, 3000),
   DEMO_PORT: parseIntEnv(process.env.DEMO_PORT, 4000),
-  HOST: process.env.HOST || '127.0.0.1',
+  HOST: process.env.RENDER === 'true' ? '0.0.0.0' : process.env.HOST || '127.0.0.1',
 
   CORS_ORIGINS: corsOriginsRaw
     .split(',')

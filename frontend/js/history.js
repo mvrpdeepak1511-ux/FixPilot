@@ -35,7 +35,11 @@ function matchesScoreBand(item, band) {
   return true;
 }
 
+let rescanInFlight = false;
+
 async function handleRescan(item, button) {
+  if (rescanInFlight) return;
+  rescanInFlight = true;
   const labelEl = button.querySelector('span');
   try {
     button.disabled = true;
@@ -49,9 +53,15 @@ async function handleRescan(item, button) {
       authorized: true,
       mode: 'analyze',
       useDemo: Boolean(item.isDemoTarget),
+      onWakeStatus: (status) => {
+        if (status.state === 'waking' && labelEl) {
+          labelEl.textContent = 'Starting engine...';
+        }
+      },
     });
     window.location.href = `/scan.html?scanId=${encodeURIComponent(result.scanId)}`;
   } catch (error) {
+    rescanInFlight = false;
     button.disabled = false;
     if (labelEl) {
       labelEl.textContent = 'Rescan';

@@ -34,10 +34,17 @@ export async function createScan(req, res) {
     sessionToken,
   });
 
+  const originHeader = req.headers.origin || '';
+  const hostHeader = req.get('host') || '';
+  const isCrossSiteHttps =
+    Boolean(req.secure || req.get('x-forwarded-proto') === 'https') &&
+    Boolean(originHeader) &&
+    !originHeader.includes(hostHeader);
+
   res.cookie('fixpilot_session', sessionToken, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production' && Boolean(req.secure),
+    sameSite: isCrossSiteHttps ? 'none' : 'lax',
+    secure: isCrossSiteHttps || (env.NODE_ENV === 'production' && Boolean(req.secure)),
     path: '/',
   });
 

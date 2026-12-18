@@ -20,7 +20,7 @@ function parseIntEnv(val, fallback) {
 const authorizedDomainsRaw = process.env.AUTHORIZED_DOMAINS || 'localhost,127.0.0.1';
 const corsOriginsRaw =
   process.env.CORS_ORIGINS ||
-  'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173';
+  'https://fixpilot-web.pages.dev,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173';
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',

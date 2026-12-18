@@ -1025,7 +1025,7 @@ function renderCachedSummaryFallback(cachedItem) {
   renderScreenshots(report);
 }
 
-function showDashboardEmptyError(title, message) {
+function showDashboardEmptyError(title, message, { showRetry = false } = {}) {
   const empty = document.getElementById('dash-empty-state');
   const body = document.getElementById('dash-report-body');
   if (body) body.hidden = true;
@@ -1038,10 +1038,16 @@ function showDashboardEmptyError(title, message) {
       <h2 class="empty-state__title">${escapeHtml(title)}</h2>
       <p class="empty-state__desc">${escapeHtml(message)}</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="/index.html" class="btn btn--primary">Start New Scan</a>
+        ${showRetry ? '<button type="button" id="dash-retry-load-btn" class="btn btn--primary">Retry Connection</button>' : ''}
+        <a href="/index.html" class="btn ${showRetry ? 'btn--secondary' : 'btn--primary'}">Start New Scan</a>
         <a href="/history.html" class="btn btn--secondary">Open Scan History</a>
       </div>
     `;
+    if (showRetry) {
+      document.getElementById('dash-retry-load-btn')?.addEventListener('click', () => {
+        window.location.reload();
+      });
+    }
   }
 }
 
@@ -1262,10 +1268,11 @@ async function initDashboard() {
         ? 'Report Expired or Not Found'
         : error.status === 403
           ? 'Unauthorized Report Access'
-          : error.isNetworkError
-            ? 'Backend Unavailable'
+          : error.isNetworkError || error.status === 502 || error.status === 503
+            ? 'Analysis Engine Unavailable'
             : 'Unable to Load Report',
-      error.message || 'This scan report could not be retrieved from the server.'
+      error.message || 'This scan report could not be retrieved from the server.',
+      { showRetry: Boolean(error.isNetworkError || error.status === 502 || error.status === 503 || error.code === 'BACKEND_WAKE_TIMEOUT') }
     );
   }
 }

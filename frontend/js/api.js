@@ -1,15 +1,46 @@
 import { getSessionToken, storeSessionToken } from './utilities.js';
 
+export const PRODUCTION_API_BASE = 'https://fixpilot-jmhu.onrender.com';
 const API_BASE_STORAGE_KEY = 'fixpilot_api_base';
+const DEFAULT_WAKE_TIMEOUT_MS = 90000;
+const HEALTH_ATTEMPT_TIMEOUT_MS = 10000;
+const WAKE_RETRY_DELAY_MS = 2500;
+const TRANSIENT_STATUS_CODES = new Set([502, 503, 504]);
+
+let wakePromise = null;
+let backendReady = false;
+let activeCreateScanPromise = null;
+const statusListeners = new Set();
+
+function isLocalHostname(hostname) {
+  const host = String(hostname || '').toLowerCase();
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+}
 
 function normalizeBaseUrl(raw) {
   if (typeof raw !== 'string') return '';
-  return raw.trim().replace(/\/+$/, '');
+  let trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (!isLocalHostname(parsed.hostname) && parsed.protocol === 'http:') {
+      parsed.protocol = 'https:';
+      trimmed = parsed.toString().replace(/\/+$/, '');
+    }
+  } catch {
+    // Keep as-is if relative
+  }
+  return trimmed;
 }
 
 /**
- * Resolves the configured backend API base URL.
- * Priority: window.FIXPILOT_API_BASE -> <meta name="fixpilot-api-base"> -> localStorage -> same-origin ('').
+ * Resolves the centralized backend API base URL.
+ * Priority:
+ *  1. window.FIXPILOT_API_BASE
+ *  2. <meta name="fixpilot-api-base">
+ *  3. localStorage.getItem('fixpilot_api_base')
+ *  4. Same-origin ('') in local development or on the Render backend host itself
+ *  5. PRODUCTION_API_BASE ('https://fixpilot-jmhu.onrender.com') for separate production frontends (e.g. Cloudflare Pages)
  */
 export function getApiBaseUrl() {
   if (typeof window !== 'undefined') {
@@ -31,8 +62,12 @@ export function getApiBaseUrl() {
     } catch {
       // Ignore storage access errors
     }
+    if (isLocalHostname(window.location.hostname) || window.location.origin === PRODUCTION_API_BASE) {
+      return '';
+    }
+    return PRODUCTION_API_BASE;
   }
-  return '';
+  return PRODUCTION_API_BASE;
 }
 
 export function setApiBaseUrl(url) {
@@ -52,7 +87,9 @@ export function setApiBaseUrl(url) {
 
 export function buildApiUrl(pathOrUrl) {
   if (!pathOrUrl) return '';
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  if (/^https?:\/\//i.test(pathOrUrl)) {
+    return normalizeBaseUrl(pathOrUrl);
+  }
   const base = getApiBaseUrl();
   if (!base) return pathOrUrl;
   return `${base}${pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`}`;
@@ -84,6 +121,61 @@ function buildHeaders(scanId, extra = {}) {
   return headers;
 }
 
+function notifyBackendStatus(detail) {
+  for (const listener of statusListeners) {
+    try {
+      listener(detail);
+    } catch {
+      // Ignore listener errors
+    }
+  }
+}
+
+export function onBackendStatus(listener) {
+  if (typeof listener !== 'function') return () => {};
+  statusListeners.add(listener);
+  return () => statusListeners.delete(listener);
+}
+
+export function isBackendReady() {
+  return backendReady;
+}
+
+export function isTransientBackendError(err) {
+  if (!err) return false;
+  if (err.isNetworkError || err.status === 0) return true;
+  return TRANSIENT_STATUS_CODES.has(Number(err.status));
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = HEALTH_ATTEMPT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const externalSignal = options.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+}
+
 async function parseErrorResponse(response) {
   let payload = null;
   const contentType = response.headers.get('content-type') || '';
@@ -106,20 +198,24 @@ async function parseErrorResponse(response) {
   return err;
 }
 
-async function requestJson(pathOrUrl, options = {}) {
+async function performFetchOnce(pathOrUrl, options = {}, { timeoutMs = 20000 } = {}) {
   const resolvedUrl = buildApiUrl(pathOrUrl);
   let response;
   try {
-    response = await fetch(resolvedUrl, {
-      credentials: getCredentialsMode(),
-      ...options,
-    });
+    response = await fetchWithTimeout(
+      resolvedUrl,
+      {
+        credentials: getCredentialsMode(),
+        ...options,
+      },
+      timeoutMs
+    );
   } catch (networkErr) {
     const err = new Error(
-      'Unable to reach the FixPilot backend server. Verify the server is running and CORS/API base URL settings match.'
+      'Unable to reach the FixPilot analysis engine. The backend may still be starting up.'
     );
     err.status = 0;
-    err.code = 'NETWORK_ERROR';
+    err.code = networkErr?.name === 'AbortError' ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
     err.isNetworkError = true;
     err.cause = networkErr;
     throw err;
@@ -129,12 +225,137 @@ async function requestJson(pathOrUrl, options = {}) {
     throw await parseErrorResponse(response);
   }
 
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    return response.json().catch(() => null);
+  backendReady = true;
+  return response;
+}
+
+/**
+ * Wakes up the Render backend by polling /api/health for up to 90 seconds,
+ * handling cold-start 502/503 responses and network timeouts gracefully.
+ */
+export async function wakeBackend({ maxWaitMs = DEFAULT_WAKE_TIMEOUT_MS, onStatus } = {}) {
+  if (wakePromise) {
+    if (typeof onStatus === 'function') {
+      const unsub = onBackendStatus(onStatus);
+      return wakePromise.finally(unsub);
+    }
+    return wakePromise;
   }
-  const text = await response.text().catch(() => '');
-  return text ? { message: text } : null;
+
+  const emit = (detail) => {
+    notifyBackendStatus(detail);
+    if (typeof onStatus === 'function') {
+      try {
+        onStatus(detail);
+      } catch {
+        // Ignore callback error
+      }
+    }
+  };
+
+  wakePromise = (async () => {
+    const startedAt = Date.now();
+    let attempt = 0;
+    let lastError = null;
+
+    while (Date.now() - startedAt < maxWaitMs) {
+      attempt += 1;
+      const elapsedMs = Date.now() - startedAt;
+
+      if (attempt > 1) {
+        emit({
+          state: 'waking',
+          attempt,
+          elapsedMs,
+          message: 'Starting analysis engine...',
+        });
+      }
+
+      try {
+        const res = await performFetchOnce('/api/health', {}, { timeoutMs: HEALTH_ATTEMPT_TIMEOUT_MS });
+        const data = await res.json().catch(() => ({ status: 'ok' }));
+        backendReady = true;
+        emit({
+          state: 'ready',
+          attempt,
+          elapsedMs: Date.now() - startedAt,
+          data,
+          message: 'Analysis engine ready.',
+        });
+        return data;
+      } catch (err) {
+        lastError = err;
+        backendReady = false;
+        if (!isTransientBackendError(err)) {
+          emit({
+            state: 'failed',
+            attempt,
+            elapsedMs: Date.now() - startedAt,
+            error: err,
+            message: err.message,
+          });
+          throw err;
+        }
+
+        const remainingMs = maxWaitMs - (Date.now() - startedAt);
+        if (remainingMs <= 0) break;
+
+        emit({
+          state: 'waking',
+          attempt,
+          elapsedMs: Date.now() - startedAt,
+          error: err,
+          message: 'Starting analysis engine...',
+        });
+
+        await sleep(Math.min(WAKE_RETRY_DELAY_MS, remainingMs));
+      }
+    }
+
+    const timeoutErr = new Error(
+      lastError?.message ||
+        'The analysis engine did not respond within 90 seconds. Please retry.'
+    );
+    timeoutErr.status = lastError?.status ?? 503;
+    timeoutErr.code = 'BACKEND_WAKE_TIMEOUT';
+    timeoutErr.isNetworkError = Boolean(lastError?.isNetworkError);
+    emit({
+      state: 'failed',
+      attempt,
+      elapsedMs: Date.now() - startedAt,
+      error: timeoutErr,
+      message: timeoutErr.message,
+    });
+    throw timeoutErr;
+  })().finally(() => {
+    wakePromise = null;
+  });
+
+  return wakePromise;
+}
+
+async function requestJson(pathOrUrl, options = {}, { retryOnColdStart = false } = {}) {
+  try {
+    const response = await performFetchOnce(pathOrUrl, options);
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      return response.json().catch(() => null);
+    }
+    const text = await response.text().catch(() => '');
+    return text ? { message: text } : null;
+  } catch (err) {
+    if (retryOnColdStart && isTransientBackendError(err)) {
+      await wakeBackend({ maxWaitMs: DEFAULT_WAKE_TIMEOUT_MS });
+      const retryResp = await performFetchOnce(pathOrUrl, options);
+      const contentType = retryResp.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return retryResp.json().catch(() => null);
+      }
+      const text = await retryResp.text().catch(() => '');
+      return text ? { message: text } : null;
+    }
+    throw err;
+  }
 }
 
 export async function getHealth() {
@@ -142,29 +363,62 @@ export async function getHealth() {
 }
 
 export async function listScans() {
-  return requestJson('/api/scans');
+  return requestJson('/api/scans', {}, { retryOnColdStart: true });
 }
 
-export async function createScan({ url, authorized = true, mode = 'analyze', useDemo = false }) {
-  const data = await requestJson('/api/scans', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({ url, authorized, mode, useDemo }),
+export async function createScan({ url, authorized = true, mode = 'analyze', useDemo = false, onWakeStatus } = {}) {
+  if (activeCreateScanPromise) {
+    return activeCreateScanPromise;
+  }
+
+  activeCreateScanPromise = (async () => {
+    if (!backendReady) {
+      await wakeBackend({ maxWaitMs: DEFAULT_WAKE_TIMEOUT_MS, onStatus: onWakeStatus });
+    }
+
+    const postOptions = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ url, authorized, mode, useDemo }),
+    };
+
+    let data;
+    try {
+      const response = await performFetchOnce('/api/scans', postOptions, { timeoutMs: 25000 });
+      data = await response.json().catch(() => null);
+    } catch (err) {
+      if (isTransientBackendError(err)) {
+        backendReady = false;
+        await wakeBackend({ maxWaitMs: DEFAULT_WAKE_TIMEOUT_MS, onStatus: onWakeStatus });
+        const retryResponse = await performFetchOnce('/api/scans', postOptions, { timeoutMs: 25000 });
+        data = await retryResponse.json().catch(() => null);
+      } else {
+        throw err;
+      }
+    }
+
+    if (data?.scanId && data?.sessionToken) {
+      storeSessionToken(data.scanId, data.sessionToken);
+    }
+    return data;
+  })().finally(() => {
+    activeCreateScanPromise = null;
   });
 
-  if (data?.scanId && data?.sessionToken) {
-    storeSessionToken(data.scanId, data.sessionToken);
-  }
-  return data;
+  return activeCreateScanPromise;
 }
 
 export async function getScanStatus(scanId) {
-  return requestJson(`/api/scans/${encodeURIComponent(scanId)}`, {
-    headers: buildHeaders(scanId),
-  });
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}`,
+    {
+      headers: buildHeaders(scanId),
+    },
+    { retryOnColdStart: true }
+  );
 }
 
 export async function cancelScan(scanId) {
@@ -175,39 +429,39 @@ export async function cancelScan(scanId) {
 }
 
 export async function getScanReport(scanId) {
-  return requestJson(`/api/scans/${encodeURIComponent(scanId)}/report`, {
-    headers: buildHeaders(scanId),
-  });
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}/report`,
+    {
+      headers: buildHeaders(scanId),
+    },
+    { retryOnColdStart: true }
+  );
 }
 
 export async function downloadScanReport(scanId) {
   const url = getReportDownloadUrl(scanId);
-  let response;
   try {
-    response = await fetch(url, {
-      credentials: getCredentialsMode(),
-      headers: buildHeaders(scanId),
-    });
-  } catch (networkErr) {
-    const err = new Error('Unable to reach backend to export report.');
-    err.status = 0;
-    err.code = 'NETWORK_ERROR';
-    err.isNetworkError = true;
-    err.cause = networkErr;
+    const response = await performFetchOnce(url, { headers: buildHeaders(scanId) }, { timeoutMs: 25000 });
+    return response.blob();
+  } catch (err) {
+    if (isTransientBackendError(err)) {
+      await wakeBackend({ maxWaitMs: DEFAULT_WAKE_TIMEOUT_MS });
+      const retryResp = await performFetchOnce(url, { headers: buildHeaders(scanId) }, { timeoutMs: 25000 });
+      return retryResp.blob();
+    }
     throw err;
   }
-
-  if (!response.ok) {
-    throw await parseErrorResponse(response);
-  }
-  return response.blob();
 }
 
 export async function retryAiDiagnosis(scanId) {
-  return requestJson(`/api/scans/${encodeURIComponent(scanId)}/diagnosis`, {
-    method: 'POST',
-    headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
-  });
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}/diagnosis`,
+    {
+      method: 'POST',
+      headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+    },
+    { retryOnColdStart: true }
+  );
 }
 
 export function getReportDownloadUrl(scanId) {

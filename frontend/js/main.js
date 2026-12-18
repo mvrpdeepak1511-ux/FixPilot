@@ -1,4 +1,4 @@
-import { createScan, getHealth } from './api.js';
+import { createScan, isBackendReady, isTransientBackendError, onBackendStatus, wakeBackend } from './api.js';
 import { initAmbientEffects, initLandingAnimations, prefersReducedMotion } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
 import { showToast } from './notifications.js';
@@ -120,8 +120,98 @@ function initLandingForm() {
     updateValidationState();
   }
 
+  let isSubmitting = false;
+  let pendingRetryBtn = null;
+
+  const clearRetryButton = () => {
+    if (pendingRetryBtn) {
+      pendingRetryBtn.remove();
+      pendingRetryBtn = null;
+    }
+  };
+
+  const showRetryButton = (onRetry) => {
+    clearRetryButton();
+    if (!feedback || !feedback.parentNode) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--secondary btn--sm';
+    btn.style.marginTop = '10px';
+    btn.textContent = 'Retry Connection';
+    btn.addEventListener('click', () => {
+      clearRetryButton();
+      onRetry();
+    });
+    feedback.insertAdjacentElement('afterend', btn);
+    pendingRetryBtn = btn;
+  };
+
+  onBackendStatus((detail) => {
+    if (!detail) return;
+    if (detail.state === 'waking' && isSubmitting) {
+      setButtonLoading(submitBtn, true, 'Starting analysis engine...');
+      setFeedback('Starting analysis engine...', 'neutral');
+    } else if (detail.state === 'ready') {
+      clearRetryButton();
+      if (isSubmitting) {
+        setButtonLoading(submitBtn, true, 'Starting Scan...');
+        setFeedback('Validating target URL and queueing Chromium instance...', 'neutral');
+      }
+    }
+  });
+
+  const executeScanSubmission = async (normalizedUrl) => {
+    if (isSubmitting) return;
+    isSubmitting = true;
+    clearRetryButton();
+
+    try {
+      const initialLabel = isBackendReady() ? 'Starting Scan...' : 'Starting analysis engine...';
+      setButtonLoading(submitBtn, true, initialLabel);
+      setFeedback(
+        isBackendReady()
+          ? 'Validating target URL and queueing Chromium instance...'
+          : 'Starting analysis engine...',
+        'neutral'
+      );
+
+      const result = await createScan({
+        url: normalizedUrl,
+        authorized: true,
+        mode: 'analyze',
+        useDemo: false,
+        onWakeStatus: (status) => {
+          if (status.state === 'waking') {
+            setButtonLoading(submitBtn, true, 'Starting analysis engine...');
+            setFeedback('Starting analysis engine...', 'neutral');
+          } else if (status.state === 'ready') {
+            setButtonLoading(submitBtn, true, 'Starting Scan...');
+            setFeedback('Validating target URL and queueing Chromium instance...', 'neutral');
+          }
+        },
+      });
+
+      window.location.href = `/scan.html?scanId=${encodeURIComponent(result.scanId)}`;
+    } catch (error) {
+      const message = error?.message || 'Scan creation failed.';
+      setFeedback(message, 'error');
+      showToast({
+        type: 'error',
+        title: 'Unable to start scan',
+        message,
+      });
+      setButtonLoading(submitBtn, false);
+      if (isTransientBackendError(error) || error?.code === 'BACKEND_WAKE_TIMEOUT') {
+        showRetryButton(() => executeScanSubmission(normalizedUrl));
+      }
+    } finally {
+      isSubmitting = false;
+    }
+  };
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const normalizedUrl = normalizeUrlInput(urlInput?.value || '');
     if (!normalizedUrl || !isValidHttpUrl(normalizedUrl)) {
@@ -141,39 +231,19 @@ function initLandingForm() {
       urlInput.value = normalizedUrl;
     }
 
-    try {
-      setButtonLoading(submitBtn, true, 'Starting Scan...');
-      setFeedback('Validating target URL and queueing Chromium instance...', 'neutral');
-
-      const result = await createScan({
-        url: normalizedUrl,
-        authorized: true,
-        mode: 'analyze',
-        useDemo: false,
-      });
-
-      window.location.href = `/scan.html?scanId=${encodeURIComponent(result.scanId)}`;
-    } catch (error) {
-      setFeedback(error.message || 'Scan creation failed.', 'error');
-      showToast({
-        type: 'error',
-        title: 'Unable to start scan',
-        message: error.message || 'Please check the target URL and try again.',
-      });
-      setButtonLoading(submitBtn, false);
-    }
+    await executeScanSubmission(normalizedUrl);
   });
 }
 
 async function checkBackendReadiness() {
   try {
-    await getHealth();
+    await wakeBackend({ maxWaitMs: 90000 });
   } catch (error) {
-    if (error?.isNetworkError) {
+    if (isTransientBackendError(error) || error?.code === 'BACKEND_WAKE_TIMEOUT') {
       showToast({
         type: 'warning',
-        title: 'Backend connection warning',
-        message: error.message,
+        title: 'Analysis engine is still waking up',
+        message: 'Click Retry Connection or submit your URL again in a moment.',
       });
     }
   }

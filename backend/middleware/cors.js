@@ -36,6 +36,7 @@ export function corsMiddleware(req, res, next) {
       'Content-Type, Accept, X-FixPilot-Token, Last-Event-ID, Authorization'
     );
     res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+    res.setHeader('Access-Control-Max-Age', '86400');
   }
 
   if (req.method === 'OPTIONS') {

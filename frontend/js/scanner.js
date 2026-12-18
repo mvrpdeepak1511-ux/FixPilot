@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from './animations.js';
-import { cancelScan, getScanStatus, openScanEvents } from './api.js';
+import { cancelScan, getScanStatus, isTransientBackendError, openScanEvents } from './api.js';
 import { initHeaderNavigation } from './navigation.js';
 import { showToast } from './notifications.js';
 import {
@@ -287,7 +287,7 @@ function stopLiveTimers() {
   }
 }
 
-function showRecoveryPanel({ title, message, type = 'warning', showDashboardLink = false }) {
+function showRecoveryPanel({ title, message, type = 'warning', showDashboardLink = false, showRetry = false }) {
   const panel = document.getElementById('scan-recovery-panel');
   if (!panel) return;
   panel.hidden = false;
@@ -302,12 +302,18 @@ function showRecoveryPanel({ title, message, type = 'warning', showDashboardLink
         </div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-        <a href="/index.html" class="btn btn--primary">Start a New Scan</a>
+        ${showRetry ? '<button type="button" id="scan-retry-conn-btn" class="btn btn--primary">Retry Connection</button>' : ''}
+        <a href="/index.html" class="btn ${showRetry ? 'btn--secondary' : 'btn--primary'}">Start a New Scan</a>
         <a href="/history.html" class="btn btn--secondary">View Scan History</a>
         ${showDashboardLink ? `<a href="/dashboard.html?scanId=${encodeURIComponent(state.scanId)}" class="btn btn--ghost">View Partial Report</a>` : ''}
       </div>
     </div>
   `;
+  if (showRetry) {
+    document.getElementById('scan-retry-conn-btn')?.addEventListener('click', () => {
+      window.location.reload();
+    });
+  }
 }
 
 function syncFromPayload(payload, { updateScanStatus = true } = {}) {
@@ -583,12 +589,15 @@ async function initScannerPage() {
       });
       return;
     }
-    if (error?.isNetworkError) {
-      showToast({
+    if (isTransientBackendError(error) || error?.code === 'BACKEND_WAKE_TIMEOUT') {
+      setScanningState(false);
+      showRecoveryPanel({
+        title: 'Starting analysis engine...',
+        message: error.message || 'The analysis engine is taking longer than expected to respond.',
         type: 'warning',
-        title: 'Connection delayed',
-        message: error.message,
+        showRetry: true,
       });
+      return;
     }
   }
 

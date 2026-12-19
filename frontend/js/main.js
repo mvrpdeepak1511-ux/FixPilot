@@ -1,7 +1,7 @@
 import { createScan, isBackendReady, isTransientBackendError, onBackendStatus, wakeBackend } from './api.js';
 import { initAmbientEffects, initLandingAnimations, prefersReducedMotion } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
-import { showToast } from './notifications.js';
+import { requestNotificationPermission, showToast } from './notifications.js';
 import { initLucideIcons, isValidHttpUrl, normalizeUrlInput } from './utilities.js';
 
 function initModeSelectorIndicator() {
@@ -231,6 +231,7 @@ function initLandingForm() {
       urlInput.value = normalizedUrl;
     }
 
+    requestNotificationPermission();
     await executeScanSubmission(normalizedUrl);
   });
 }

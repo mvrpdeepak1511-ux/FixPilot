@@ -1,7 +1,7 @@
 import { createScan, listScans } from './api.js';
 import { animateStaggerCards } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
-import { showToast } from './notifications.js';
+import { requestNotificationPermission, showToast } from './notifications.js';
 import {
   clearScanHistory,
   escapeHtml,
@@ -40,6 +40,7 @@ let rescanInFlight = false;
 async function handleRescan(item, button) {
   if (rescanInFlight) return;
   rescanInFlight = true;
+  requestNotificationPermission();
   const labelEl = button.querySelector('span');
   try {
     button.disabled = true;

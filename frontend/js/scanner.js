@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from './animations.js';
 import { cancelScan, getScanStatus, isTransientBackendError, openScanEvents } from './api.js';
 import { initHeaderNavigation } from './navigation.js';
-import { showToast } from './notifications.js';
+import { notifyScanComplete, showToast } from './notifications.js';
 import {
   escapeHtml,
   formatDuration,
@@ -34,6 +34,7 @@ const state = {
   elapsedTimer: null,
   pollTimer: null,
   redirected: false,
+  completionNotified: false,
 };
 
 function getIssueKey(issue, index) {
@@ -385,12 +386,28 @@ function handleTerminalState(payload = {}) {
     state.remainingChecks = 0;
     renderUi();
 
+    if (!state.completionNotified) {
+      state.completionNotified = true;
+      notifyScanComplete({
+        scanId: state.scanId,
+        targetUrl: state.targetUrl,
+        overallScore: payload.overallScore ?? null,
+        totalIssues: payload.totalIssues ?? state.issuesCount,
+        status,
+      });
+      try {
+        sessionStorage.setItem(`fixpilot_just_completed_${state.scanId}`, '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
     if (!state.redirected) {
       state.redirected = true;
       const dest = `/dashboard.html?scanId=${encodeURIComponent(state.scanId)}`;
       setTimeout(() => {
         window.location.href = dest;
-      }, 850);
+      }, 1400);
     }
     return;
   }

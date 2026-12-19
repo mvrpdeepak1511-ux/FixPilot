@@ -71,3 +71,87 @@ export function showToast({ type = 'info', title = '', message = '', duration = 
 
   return remove;
 }
+
+export async function requestNotificationPermission() {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  if (window.Notification.permission === 'granted' || window.Notification.permission === 'denied') {
+    return window.Notification.permission;
+  }
+  try {
+    return await window.Notification.requestPermission();
+  } catch {
+    return 'default';
+  }
+}
+
+export function showDesktopNotification({ title, body, url = '', tag = '' } = {}) {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return null;
+  }
+  if (window.Notification.permission !== 'granted') {
+    return null;
+  }
+
+  try {
+    const notification = new window.Notification(title || 'FixPilot Analysis Complete', {
+      body: body || '',
+      icon: '/assets/icons/favicon.svg',
+      badge: '/assets/icons/favicon.svg',
+      tag: tag || 'fixpilot-scan-complete',
+    });
+
+    notification.onclick = () => {
+      try {
+        window.focus();
+        if (url) {
+          window.location.href = url;
+        }
+        notification.close();
+      } catch {
+        // Ignore focus/navigation errors
+      }
+    };
+
+    return notification;
+  } catch {
+    return null;
+  }
+}
+
+export function notifyScanComplete({
+  scanId = '',
+  targetUrl = '',
+  overallScore = null,
+  totalIssues = null,
+  status = 'COMPLETED',
+} = {}) {
+  const isPartial = String(status).toUpperCase() === 'PARTIAL';
+  const scorePart =
+    overallScore !== null && overallScore !== undefined && Number.isFinite(Number(overallScore))
+      ? `Health Score: ${Math.round(Number(overallScore))}/100`
+      : 'Report Ready';
+  const issuesPart =
+    totalIssues !== null && totalIssues !== undefined && Number.isFinite(Number(totalIssues))
+      ? `${totalIssues} ${Number(totalIssues) === 1 ? 'issue' : 'issues'} found`
+      : '';
+  const summaryParts = [scorePart, issuesPart].filter(Boolean).join(' • ');
+  const hostLabel = targetUrl || 'Target website';
+  const message = summaryParts ? `${hostLabel} — ${summaryParts}` : `${hostLabel} analysis finished.`;
+  const reportUrl = scanId ? `/dashboard.html?scanId=${encodeURIComponent(scanId)}` : '';
+
+  showToast({
+    type: isPartial ? 'warning' : 'success',
+    title: isPartial ? 'Analysis Complete (Partial)' : 'Analysis Complete',
+    message,
+    duration: 6000,
+  });
+
+  showDesktopNotification({
+    title: isPartial ? 'FixPilot: Analysis Complete (Partial)' : 'FixPilot: Analysis Complete',
+    body: message,
+    url: reportUrl,
+    tag: scanId ? `fixpilot-${scanId}` : 'fixpilot-scan-complete',
+  });
+}

@@ -1253,6 +1253,25 @@ async function initDashboard() {
     renderIssuesTable();
     renderAiInsights(report);
     renderScreenshots(report);
+
+    try {
+      const flagKey = `fixpilot_just_completed_${report.scanId}`;
+      if (sessionStorage.getItem(flagKey) === '1') {
+        sessionStorage.removeItem(flagKey);
+        const scorePart =
+          report.summary.overallScore !== null && report.summary.overallScore !== undefined
+            ? `Health Score: ${Math.round(report.summary.overallScore)}/100`
+            : 'Report Ready';
+        showToast({
+          type: report.status === 'PARTIAL' ? 'warning' : 'success',
+          title: 'Analysis Complete',
+          message: `${report.targetUrl || 'Website'} — ${scorePart} • ${report.summary.totalIssues} issues found`,
+          duration: 5000,
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
   } catch (error) {
     const cached = getScanHistory().find((item) => item.scanId === scanId);
     if (cached && (error.status === 404 || error.status === 410)) {

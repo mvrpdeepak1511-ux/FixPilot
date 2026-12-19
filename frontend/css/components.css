@@ -532,6 +532,14 @@
   transform: translateY(8px) scale(0.98);
 }
 
+.fp-notif-prompt.is-reminded {
+  border-color: rgba(255, 230, 0, 0.85);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(255, 230, 0, 0.28);
+  animation: fp-modal-in 240ms var(--ease-out) both;
+}
+
 .fp-notif-prompt__head {
   display: flex;
   align-items: flex-start;

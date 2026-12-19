@@ -192,8 +192,9 @@ export function notifyScanFailed({
 }
 
 const NOTIF_DISMISSED_KEY = 'fixpilot_notif_prompt_dismissed';
+const NOTIF_SCAN_COUNT_KEY = 'fixpilot_notif_unanswered_scans';
 
-export function showNotificationPermissionPrompt() {
+export function showNotificationPermissionPrompt({ scanId = '', everyNScans = 2 } = {}) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
   if (!('Notification' in window)) return null;
   if (window.Notification.permission !== 'default') return null;
@@ -201,6 +202,34 @@ export function showNotificationPermissionPrompt() {
     if (localStorage.getItem(NOTIF_DISMISSED_KEY) === '1') return null;
   } catch {
     // Ignore storage errors
+  }
+
+  let shouldShow = true;
+  if (scanId) {
+    try {
+      const seenKey = `fixpilot_notif_seen_${scanId}`;
+      let scanCount = Number(localStorage.getItem(NOTIF_SCAN_COUNT_KEY) || '0') || 0;
+      if (!sessionStorage.getItem(seenKey)) {
+        scanCount += 1;
+        localStorage.setItem(NOTIF_SCAN_COUNT_KEY, String(scanCount));
+        sessionStorage.setItem(seenKey, '1');
+      }
+      // Show on the 1st scan, then again after every 2 scans (scan 1, 3, 5, ...) if unanswered
+      shouldShow = scanCount === 1 || (scanCount - 1) % everyNScans === 0;
+    } catch {
+      shouldShow = true;
+    }
+  } else {
+    try {
+      const scanCount = Number(localStorage.getItem(NOTIF_SCAN_COUNT_KEY) || '0') || 0;
+      shouldShow = scanCount === 0;
+    } catch {
+      shouldShow = true;
+    }
+  }
+
+  if (!shouldShow) {
+    return null;
   }
 
   if (document.getElementById('fp-notif-permission-prompt')) {
@@ -234,6 +263,7 @@ export function showNotificationPermissionPrompt() {
   promptEl.querySelector('#fp-notif-deny-btn')?.addEventListener('click', () => {
     try {
       localStorage.setItem(NOTIF_DISMISSED_KEY, '1');
+      localStorage.removeItem(NOTIF_SCAN_COUNT_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -243,6 +273,11 @@ export function showNotificationPermissionPrompt() {
   promptEl.querySelector('#fp-notif-allow-btn')?.addEventListener('click', async () => {
     const allowBtn = promptEl.querySelector('#fp-notif-allow-btn');
     if (allowBtn) allowBtn.disabled = true;
+    try {
+      localStorage.removeItem(NOTIF_SCAN_COUNT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     await requestNotificationPermission();
     close();
   });

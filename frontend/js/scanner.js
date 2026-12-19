@@ -588,7 +588,7 @@ async function initScannerPage() {
 
   state.scanId = scanId;
   renderUi();
-  showNotificationPermissionPrompt();
+  showNotificationPermissionPrompt({ scanId, everyNScans: 2 });
 
   const cancelBtn = document.getElementById('cancel-scan-btn');
   cancelBtn?.addEventListener('click', async () => {

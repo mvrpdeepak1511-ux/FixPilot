@@ -508,6 +508,64 @@
   font-family: var(--font-mono);
 }
 
+.fp-notif-prompt {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: calc(var(--z-toast) + 6);
+  width: min(370px, calc(100vw - 2 * var(--space-6)));
+  background: rgba(16, 19, 26, 0.97);
+  border: 1px solid rgba(255, 230, 0, 0.42);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(255, 230, 0, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fp-modal-in 240ms var(--ease-out) both;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.fp-notif-prompt.is-leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+}
+
+.fp-notif-prompt__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.fp-notif-prompt__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fp-notif-prompt__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.fp-notif-prompt__desc {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+.fp-notif-prompt__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
 .toast {
   pointer-events: auto;
   display: flex;

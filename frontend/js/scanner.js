@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from './animations.js';
 import { cancelScan, getScanStatus, isTransientBackendError, openScanEvents } from './api.js';
 import { initHeaderNavigation } from './navigation.js';
-import { notifyScanComplete, requestNotificationPermission, showToast } from './notifications.js';
+import { notifyScanComplete, showNotificationPermissionPrompt, showToast } from './notifications.js';
 import {
   escapeHtml,
   formatDuration,
@@ -573,7 +573,7 @@ async function initScannerPage() {
 
   state.scanId = scanId;
   renderUi();
-  requestNotificationPermission();
+  showNotificationPermissionPrompt();
 
   const cancelBtn = document.getElementById('cancel-scan-btn');
   cancelBtn?.addEventListener('click', async () => {

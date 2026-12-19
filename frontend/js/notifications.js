@@ -100,6 +100,7 @@ export function showDesktopNotification({ title, body, url = '', tag = '' } = {}
       icon: '/assets/icons/favicon.svg',
       badge: '/assets/icons/favicon.svg',
       tag: tag || 'fixpilot-scan-complete',
+      requireInteraction: true,
     });
 
     notification.onclick = () => {
@@ -154,6 +155,66 @@ export function notifyScanComplete({
     url: reportUrl,
     tag: scanId ? `fixpilot-${scanId}` : 'fixpilot-scan-complete',
   });
+}
+
+const NOTIF_DISMISSED_KEY = 'fixpilot_notif_prompt_dismissed';
+
+export function showNotificationPermissionPrompt() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  if (!('Notification' in window)) return null;
+  if (window.Notification.permission !== 'default') return null;
+  try {
+    if (localStorage.getItem(NOTIF_DISMISSED_KEY) === '1') return null;
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (document.getElementById('fp-notif-permission-prompt')) {
+    return null;
+  }
+
+  const promptEl = document.createElement('div');
+  promptEl.id = 'fp-notif-permission-prompt';
+  promptEl.className = 'fp-notif-prompt';
+  promptEl.setAttribute('role', 'dialog');
+  promptEl.setAttribute('aria-label', 'Desktop notification permission');
+  promptEl.innerHTML = `
+    <div class="fp-notif-prompt__head">
+      <div class="fp-notif-prompt__icon">${ICON_MAP.info}</div>
+      <div class="fp-notif-prompt__copy">
+        <div class="fp-notif-prompt__title">Enable Desktop Notifications?</div>
+        <div class="fp-notif-prompt__desc">Get a desktop pop-up the moment your website analysis finishes.</div>
+      </div>
+    </div>
+    <div class="fp-notif-prompt__actions">
+      <button type="button" id="fp-notif-deny-btn" class="btn btn--secondary btn--sm">Deny</button>
+      <button type="button" id="fp-notif-allow-btn" class="btn btn--primary btn--sm">Allow</button>
+    </div>
+  `;
+
+  const close = () => {
+    promptEl.classList.add('is-leaving');
+    setTimeout(() => promptEl.remove(), 200);
+  };
+
+  promptEl.querySelector('#fp-notif-deny-btn')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem(NOTIF_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    close();
+  });
+
+  promptEl.querySelector('#fp-notif-allow-btn')?.addEventListener('click', async () => {
+    const allowBtn = promptEl.querySelector('#fp-notif-allow-btn');
+    if (allowBtn) allowBtn.disabled = true;
+    await requestNotificationPermission();
+    close();
+  });
+
+  document.body.appendChild(promptEl);
+  return close;
 }
 
 export function showCompletionPopup({

@@ -508,6 +508,12 @@
   font-family: var(--font-mono);
 }
 
+.fp-complete-popup__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
 .fp-notif-prompt {
   position: fixed;
   bottom: var(--space-6);

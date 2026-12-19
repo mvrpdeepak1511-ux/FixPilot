@@ -97,8 +97,6 @@ export function showDesktopNotification({ title, body, url = '', tag = '' } = {}
   try {
     const notification = new window.Notification(title || 'FixPilot Analysis Complete', {
       body: body || '',
-      icon: '/assets/icons/favicon.svg',
-      badge: '/assets/icons/favicon.svg',
       tag: tag || 'fixpilot-scan-complete',
       requireInteraction: true,
     });
@@ -148,6 +146,7 @@ export function notifyScanComplete({
     totalIssues: totalIssues ?? 0,
     status,
   });
+  playCompletionChime(false);
 
   showDesktopNotification({
     title: isPartial ? 'FixPilot: Analysis Complete (Partial)' : 'FixPilot: Analysis Complete',
@@ -182,6 +181,7 @@ export function notifyScanFailed({
     message,
     duration: 7500,
   });
+  playCompletionChime(true);
 
   showDesktopNotification({
     title: `FixPilot: ${title}`,
@@ -191,8 +191,31 @@ export function notifyScanFailed({
   });
 }
 
-const NOTIF_DISMISSED_KEY = 'fixpilot_notif_prompt_dismissed';
+const NOTIF_DISMISSED_KEY = 'fixpilot_notif_prompt_v2_dismissed';
 const NOTIF_SCAN_COUNT_KEY = 'fixpilot_notif_unanswered_scans';
+
+function playCompletionChime(isError = false) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isError ? 330 : 587.33, ctx.currentTime);
+    if (!isError) {
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.09);
+    }
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.28);
+  } catch {
+    // Ignore audio autoplay restrictions
+  }
+}
 
 export function showNotificationPermissionPrompt({ scanId = '', everyNScans = 2 } = {}) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
@@ -326,6 +349,9 @@ export function showCompletionPopup({
         <strong>${escapeHtml(String(totalIssues ?? 0))}</strong>
       </div>
     </div>
+    <div class="fp-complete-popup__actions">
+      <button type="button" class="btn btn--primary btn--sm js-popup-ok">OK, Got It</button>
+    </div>
   `;
 
   const close = () => {
@@ -335,7 +361,7 @@ export function showCompletionPopup({
   };
 
   popup.querySelector('.toast__close')?.addEventListener('click', close);
+  popup.querySelector('.js-popup-ok')?.addEventListener('click', close);
   document.body.appendChild(popup);
-  setTimeout(close, 8000);
   return close;
 }

@@ -8,7 +8,7 @@ import {
 } from './api.js';
 import { renderCategoryChart, renderHealthRing, renderSeverityChart } from './charts.js';
 import { initDashboardNavigation } from './navigation.js';
-import { showToast } from './notifications.js';
+import { showCompletionPopup, showToast } from './notifications.js';
 import {
   CATEGORY_LABELS,
   escapeHtml,
@@ -1258,15 +1258,11 @@ async function initDashboard() {
       const flagKey = `fixpilot_just_completed_${report.scanId}`;
       if (sessionStorage.getItem(flagKey) === '1') {
         sessionStorage.removeItem(flagKey);
-        const scorePart =
-          report.summary.overallScore !== null && report.summary.overallScore !== undefined
-            ? `Health Score: ${Math.round(report.summary.overallScore)}/100`
-            : 'Report Ready';
-        showToast({
-          type: report.status === 'PARTIAL' ? 'warning' : 'success',
-          title: 'Analysis Complete',
-          message: `${report.targetUrl || 'Website'} — ${scorePart} • ${report.summary.totalIssues} issues found`,
-          duration: 5000,
+        showCompletionPopup({
+          targetUrl: report.targetUrl,
+          overallScore: report.summary.overallScore,
+          totalIssues: report.summary.totalIssues,
+          status: report.status,
         });
       }
     } catch {

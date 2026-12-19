@@ -417,7 +417,7 @@
 .toast-container {
   position: fixed;
   right: var(--space-6);
-  bottom: var(--space-6);
+  top: var(--space-6);
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -425,6 +425,87 @@
   max-width: 380px;
   width: calc(100vw - 2 * var(--space-6));
   pointer-events: none;
+}
+
+.fp-complete-popup {
+  position: fixed;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: calc(var(--z-toast) + 5);
+  width: min(390px, calc(100vw - 2 * var(--space-6)));
+  background: rgba(16, 19, 26, 0.96);
+  border: 1px solid rgba(255, 230, 0, 0.45);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(255, 230, 0, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fp-modal-in 260ms var(--ease-out) both;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.fp-complete-popup.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+.fp-complete-popup__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.fp-complete-popup__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fp-complete-popup__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.fp-complete-popup__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.fp-complete-popup__subtitle {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.fp-complete-popup__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.fp-complete-popup__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.fp-complete-popup__stat strong {
+  font-size: var(--text-sm);
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
 }
 
 .toast {

@@ -141,11 +141,11 @@ export function notifyScanComplete({
   const message = summaryParts ? `${hostLabel} — ${summaryParts}` : `${hostLabel} analysis finished.`;
   const reportUrl = scanId ? `/dashboard.html?scanId=${encodeURIComponent(scanId)}` : '';
 
-  showToast({
-    type: isPartial ? 'warning' : 'success',
-    title: isPartial ? 'Analysis Complete (Partial)' : 'Analysis Complete',
-    message,
-    duration: 6000,
+  showCompletionPopup({
+    targetUrl: hostLabel,
+    overallScore,
+    totalIssues: totalIssues ?? 0,
+    status,
   });
 
   showDesktopNotification({
@@ -154,4 +154,58 @@ export function notifyScanComplete({
     url: reportUrl,
     tag: scanId ? `fixpilot-${scanId}` : 'fixpilot-scan-complete',
   });
+}
+
+export function showCompletionPopup({
+  targetUrl = '',
+  overallScore = null,
+  totalIssues = 0,
+  status = 'COMPLETED',
+} = {}) {
+  if (typeof document === 'undefined') return null;
+  document.getElementById('fp-complete-popup')?.remove();
+
+  const isPartial = String(status).toUpperCase() === 'PARTIAL';
+  const hasScore =
+    overallScore !== null && overallScore !== undefined && Number.isFinite(Number(overallScore));
+  const scoreText = hasScore ? `${Math.round(Number(overallScore))} / 100` : 'N/A';
+
+  const popup = document.createElement('div');
+  popup.id = 'fp-complete-popup';
+  popup.className = 'fp-complete-popup';
+  popup.setAttribute('role', 'alertdialog');
+  popup.setAttribute('aria-live', 'assertive');
+  popup.innerHTML = `
+    <div class="fp-complete-popup__header">
+      <div class="fp-complete-popup__icon">
+        ${isPartial ? ICON_MAP.warning : ICON_MAP.success}
+      </div>
+      <div class="fp-complete-popup__titles">
+        <div class="fp-complete-popup__title">${isPartial ? 'Analysis Complete (Partial)' : 'Analysis Complete'}</div>
+        <div class="fp-complete-popup__subtitle">${escapeHtml(targetUrl || 'Website diagnostic finished')}</div>
+      </div>
+      <button type="button" class="toast__close" aria-label="Dismiss notification">&times;</button>
+    </div>
+    <div class="fp-complete-popup__stats">
+      <div class="fp-complete-popup__stat">
+        <span>Health Score</span>
+        <strong>${escapeHtml(scoreText)}</strong>
+      </div>
+      <div class="fp-complete-popup__stat">
+        <span>Issues Found</span>
+        <strong>${escapeHtml(String(totalIssues ?? 0))}</strong>
+      </div>
+    </div>
+  `;
+
+  const close = () => {
+    if (!popup.parentNode) return;
+    popup.classList.add('is-leaving');
+    setTimeout(() => popup.remove(), 200);
+  };
+
+  popup.querySelector('.toast__close')?.addEventListener('click', close);
+  document.body.appendChild(popup);
+  setTimeout(close, 8000);
+  return close;
 }

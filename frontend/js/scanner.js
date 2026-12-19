@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from './animations.js';
 import { cancelScan, getScanStatus, isTransientBackendError, openScanEvents } from './api.js';
 import { initHeaderNavigation } from './navigation.js';
-import { notifyScanComplete, showNotificationPermissionPrompt, showToast } from './notifications.js';
+import { notifyScanComplete, notifyScanFailed, showNotificationPermissionPrompt, showToast } from './notifications.js';
 import {
   escapeHtml,
   formatDuration,
@@ -413,6 +413,21 @@ function handleTerminalState(payload = {}) {
   }
 
   renderUi();
+  if (!state.completionNotified) {
+    state.completionNotified = true;
+    const reason =
+      status === 'CANCELLED'
+        ? 'You cancelled this diagnostic run.'
+        : status === 'EXPIRED'
+          ? 'This scan session is no longer available in active memory.'
+          : payload.error?.message || payload.message || 'The target website could not be analyzed cleanly.';
+    notifyScanFailed({
+      scanId: state.scanId,
+      targetUrl: state.targetUrl,
+      status,
+      reason,
+    });
+  }
   if (status === 'CANCELLED') {
     showRecoveryPanel({
       title: 'Scan Cancelled',

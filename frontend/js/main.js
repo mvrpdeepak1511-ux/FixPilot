@@ -1,7 +1,7 @@
 import { createScan, isBackendReady, isTransientBackendError, onBackendStatus, wakeBackend } from './api.js';
 import { initAmbientEffects, initLandingAnimations, prefersReducedMotion } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
-import { showNotificationPermissionPrompt, showToast } from './notifications.js';
+import { showDesktopNotification, showNotificationPermissionPrompt, showToast } from './notifications.js';
 import { initLucideIcons, isValidHttpUrl, normalizeUrlInput } from './utilities.js';
 
 function initModeSelectorIndicator() {
@@ -199,6 +199,11 @@ function initLandingForm() {
         type: 'error',
         title: 'Unable to start scan',
         message,
+      });
+      showDesktopNotification({
+        title: 'FixPilot: Analysis Failed',
+        body: `${normalizedUrl} — ${message}`,
+        tag: 'fixpilot-scan-failed',
       });
       setButtonLoading(submitBtn, false);
       if (isTransientBackendError(error) || error?.code === 'BACKEND_WAKE_TIMEOUT') {

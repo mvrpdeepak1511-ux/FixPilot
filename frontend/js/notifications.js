@@ -157,6 +157,40 @@ export function notifyScanComplete({
   });
 }
 
+export function notifyScanFailed({
+  scanId = '',
+  targetUrl = '',
+  status = 'FAILED',
+  reason = '',
+} = {}) {
+  const upper = String(status || 'FAILED').toUpperCase();
+  const isCancelled = upper === 'CANCELLED';
+  const isExpired = upper === 'EXPIRED';
+  const title = isCancelled
+    ? 'Analysis Cancelled'
+    : isExpired
+      ? 'Scan Session Expired'
+      : 'Analysis Failed';
+  const hostLabel = targetUrl || 'Target website';
+  const detail = reason || (isCancelled ? 'The diagnostic scan was cancelled.' : 'The target website could not be analyzed.');
+  const message = `${hostLabel} — ${detail}`;
+  const scanUrl = scanId ? `/scan.html?scanId=${encodeURIComponent(scanId)}` : '';
+
+  showToast({
+    type: isCancelled || isExpired ? 'warning' : 'error',
+    title,
+    message,
+    duration: 7500,
+  });
+
+  showDesktopNotification({
+    title: `FixPilot: ${title}`,
+    body: message,
+    url: scanUrl,
+    tag: scanId ? `fixpilot-${scanId}` : 'fixpilot-scan-failed',
+  });
+}
+
 const NOTIF_DISMISSED_KEY = 'fixpilot_notif_prompt_dismissed';
 
 export function showNotificationPermissionPrompt() {

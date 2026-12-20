@@ -1383,9 +1383,57 @@ function bindModalsAndControls() {
   const runFullAutoRepair = async (triggerBtn, idleLabel) => {
     if (!dashState.scanId) return;
     const label = triggerBtn?.querySelector('span');
+
+    const modalBackdrop = document.getElementById('repair-effect-modal');
+    const modalCard = modalBackdrop?.querySelector('.repair-effect-modal');
+    const badgeEl = document.getElementById('repair-effect-badge');
+    const titleEl = document.getElementById('repair-effect-title');
+    const subEl = document.getElementById('repair-effect-subtitle');
+    const summaryEl = document.getElementById('repair-effect-summary');
+    const backBtn = document.getElementById('repair-effect-back-btn');
+
+    const setStep = (activeStep) => {
+      modalBackdrop?.querySelectorAll('.repair-effect__step').forEach((el) => {
+        const num = Number(el.getAttribute('data-repair-step'));
+        el.classList.remove('is-active', 'is-done');
+        if (num < activeStep) el.classList.add('is-done');
+        else if (num === activeStep) el.classList.add('is-active');
+      });
+    };
+
+    const openRepairEffect = () => {
+      if (!modalBackdrop) return;
+      modalCard?.classList.remove('is-complete');
+      if (badgeEl) {
+        badgeEl.className = 'badge badge--primary';
+        badgeEl.textContent = 'Repairing Website';
+      }
+      if (titleEl) titleEl.textContent = 'Applying Automated Repairs...';
+      if (subEl) subEl.textContent = 'Generating code patches and verifying fixes in an isolated Chromium session.';
+      if (summaryEl) {
+        summaryEl.hidden = true;
+        summaryEl.innerHTML = '';
+      }
+      setStep(1);
+      modalBackdrop.hidden = false;
+    };
+
+    const closeRepairEffect = () => {
+      if (modalBackdrop) modalBackdrop.hidden = true;
+      document.getElementById('section-repair')?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    if (backBtn && backBtn.dataset.bound !== 'true') {
+      backBtn.dataset.bound = 'true';
+      backBtn.addEventListener('click', closeRepairEffect);
+    }
+
     try {
+      openRepairEffect();
       if (triggerBtn) triggerBtn.disabled = true;
       if (label) label.textContent = 'Generating Patches...';
+      setStep(2);
+
       const genData = await generateRepairPlan(dashState.scanId);
       if (genData?.repairPlan && dashState.report) {
         dashState.report.repairPlan = genData.repairPlan;
@@ -1393,12 +1441,43 @@ function bindModalsAndControls() {
       }
 
       if (label) label.textContent = 'Applying Repairs...';
+      setStep(3);
+      if (titleEl) titleEl.textContent = 'Applying & Verifying in Chromium...';
+
       const appliedData = await applyRepairPatches(dashState.scanId);
       if (appliedData?.repairPlan && dashState.report) {
         dashState.report.repairPlan = appliedData.repairPlan;
         renderRepairSection(dashState.report);
-        document.getElementById('section-repair')?.scrollIntoView({ behavior: 'smooth' });
+
         const p = appliedData.repairPlan;
+        setStep(4);
+        modalCard?.classList.add('is-complete');
+        if (badgeEl) {
+          badgeEl.className = 'badge badge--success';
+          badgeEl.textContent = 'Repairs Applied';
+        }
+        if (titleEl) titleEl.textContent = 'Website Repaired & Verified';
+        if (subEl) {
+          subEl.textContent = 'All generated patches have been applied and verified. Click Back to Reports to inspect the diffs.';
+        }
+        if (summaryEl) {
+          const scoreStr =
+            p.beforeScore !== null && p.afterScore !== null
+              ? `${p.beforeScore} → ${p.afterScore} / 100`
+              : 'Verified';
+          summaryEl.innerHTML = `
+            <div>
+              <div class="repair-effect__stat-label">Health Score</div>
+              <div class="repair-effect__stat-val">${escapeHtml(scoreStr)}</div>
+            </div>
+            <div>
+              <div class="repair-effect__stat-label">Issues Repaired</div>
+              <div class="repair-effect__stat-val">${escapeHtml(String(p.repairedCount ?? p.totalIssuesAddressed))} / ${escapeHtml(String(p.totalIssuesAddressed))}</div>
+            </div>
+          `;
+          summaryEl.hidden = false;
+        }
+
         showToast({
           type: 'success',
           title: 'Website Repaired & Verified',
@@ -1408,6 +1487,7 @@ function bindModalsAndControls() {
         });
       }
     } catch (error) {
+      if (modalBackdrop) modalBackdrop.hidden = true;
       showToast({ type: 'error', title: 'Repair failed', message: error.message });
     } finally {
       if (triggerBtn) triggerBtn.disabled = false;

@@ -550,5 +550,49 @@
       <img id="lightbox-image" src="" alt="Screenshot evidence preview" class="lightbox-image">
     </div>
   </div>
+
+  <!-- Repair Effect Overlay Dialog -->
+  <div id="repair-effect-modal" class="modal-backdrop" hidden>
+    <div class="modal repair-effect-modal" role="dialog" aria-modal="true" aria-labelledby="repair-effect-title">
+      <div class="repair-effect__beam" aria-hidden="true"></div>
+      <div class="repair-effect__header">
+        <div class="repair-effect__icon" id="repair-effect-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div>
+          <span class="badge badge--primary" id="repair-effect-badge">Repairing Website</span>
+          <h2 id="repair-effect-title" class="modal__title" style="margin-top:6px;">Applying Automated Repairs...</h2>
+        </div>
+      </div>
+
+      <p class="text-xs text-secondary" id="repair-effect-subtitle" style="margin-top:8px;">
+        Generating code patches and verifying fixes in an isolated Chromium session.
+      </p>
+
+      <div class="repair-effect__steps" id="repair-effect-steps">
+        <div class="repair-effect__step is-active" data-repair-step="1">
+          <span class="repair-effect__dot"></span>
+          <span>Analyzing discovered defects &amp; selectors</span>
+        </div>
+        <div class="repair-effect__step" data-repair-step="2">
+          <span class="repair-effect__dot"></span>
+          <span>Generating targeted HTML/CSS/JS patches</span>
+        </div>
+        <div class="repair-effect__step" data-repair-step="3">
+          <span class="repair-effect__dot"></span>
+          <span>Applying &amp; verifying fixes in live Chromium</span>
+        </div>
+      </div>
+
+      <div id="repair-effect-summary" class="repair-effect__summary" hidden></div>
+
+      <div class="repair-effect__actions">
+        <button type="button" id="repair-effect-back-btn" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back to Reports</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

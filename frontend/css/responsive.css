@@ -228,6 +228,37 @@
     grid-column: 1 / -1;
   }
 
+  .features-grid,
+  .features-grid > *,
+  .bento-visual {
+    min-width: 0;
+  }
+
+  .features-grid .bento-code-line,
+  .features-grid .bento-code-line--dim {
+    width: min(100%, 640px);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .app-mobile-bar .brand-logo {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .mode-tab,
+  .ai-disclosure-summary,
+  .fp-notif-prompt__actions .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .scanner-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.95fr);
   }
@@ -833,6 +864,29 @@
 
   .handoff-dot {
     margin-top: 6px;
+  }
+
+  .hero__aura {
+    width: 100%;
+  }
+
+  .hero__aura::after {
+    display: none;
+  }
+
+  .bento-code-line--dim,
+  .bento-pill,
+  .feature-card__badge,
+  .section__eyebrow,
+  .scan-launcher__hint,
+  .hero__badge-meta {
+    font-size: 12px;
+  }
+
+  .site-footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

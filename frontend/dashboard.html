@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diagnostics Dashboard — FixPilot</title>
+  <title>Diagnostics Dashboard â€” FixPilot</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,15 +30,15 @@
           <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="dashLogoGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FFE600"/>
-                <stop offset="55%" stop-color="#FFE600"/>
-                <stop offset="100%" stop-color="#FFE600"/>
+                <stop offset="0%" stop-color="#EAF0F6"/>
+                <stop offset="55%" stop-color="#EAF0F6"/>
+                <stop offset="100%" stop-color="#EAF0F6"/>
               </linearGradient>
             </defs>
             <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0D1017" stroke="rgba(255,255,255,0.12)" stroke-width="1.25"/>
             <path d="M11 11H24.5M11 17.5H20.5M11 11V25" stroke="url(#dashLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="24" cy="23.5" r="3.2" fill="#FFE600" fill-opacity="0.18" stroke="#FFE600" stroke-width="1.5"/>
-            <path d="M24 18.8V20.2M24 26.8V28.2M19.3 23.5H20.7M27.3 23.5H28.7" stroke="#FFE600" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="24" cy="23.5" r="3.2" fill="#EAF0F6" fill-opacity="0.18" stroke="#EAF0F6" stroke-width="1.5"/>
+            <path d="M24 18.8V20.2M24 26.8V28.2M19.3 23.5H20.7M27.3 23.5H28.7" stroke="#EAF0F6" stroke-width="1.2" stroke-linecap="round"/>
           </svg>
           <span>FixPilot</span>
           <span class="brand-logo__tag">Lab</span>
@@ -159,7 +159,7 @@
               <span class="dash-target-url" id="dash-target-url">Loading diagnostic report...</span>
             </div>
             <div class="dash-target-meta">
-              <span class="dash-scan-time" id="dash-scan-time">—</span>
+              <span class="dash-scan-time" id="dash-scan-time">â€”</span>
               <span class="badge badge--primary" id="dash-mode-badge">Analyze Mode</span>
               <span class="badge badge--neutral" id="dash-status-badge">Loading</span>
             </div>
@@ -236,7 +236,7 @@
                     <circle id="health-ring-progress" class="health-ring__progress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
                   </svg>
                   <div class="health-ring__center">
-                    <div class="health-ring__number tabular-nums" id="health-score-number">—</div>
+                    <div class="health-ring__number tabular-nums" id="health-score-number">â€”</div>
                     <div class="health-ring__unit">/ 100</div>
                   </div>
                 </div>
@@ -278,7 +278,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   </span>
                 </div>
-                <div class="kpi-card__value tabular-nums" id="kpi-load-time">—</div>
+                <div class="kpi-card__value tabular-nums" id="kpi-load-time">â€”</div>
                 <div class="kpi-card__sub">Laboratory Measurement</div>
               </div>
 
@@ -323,7 +323,7 @@
                 <div class="card__header">
                   <div>
                     <h2 class="card__title">Module Score Breakdown</h2>
-                    <p class="card__subtitle">Score per diagnostic category (0–100)</p>
+                    <p class="card__subtitle">Score per diagnostic category (0â€“100)</p>
                   </div>
                 </div>
                 <div class="chart-canvas-wrap">
@@ -351,7 +351,7 @@
             <div class="dash-section__head">
               <div>
                 <h2 class="dash-section__title">Viewport Responsiveness</h2>
-                <p class="text-xs text-secondary">Mobile (390×844), Tablet (768×1024), and Desktop (1440×900) layout checks</p>
+                <p class="text-xs text-secondary">Mobile (390Ã—844), Tablet (768Ã—1024), and Desktop (1440Ã—900) layout checks</p>
               </div>
             </div>
             <div id="device-previews-grid" class="device-grid"></div>

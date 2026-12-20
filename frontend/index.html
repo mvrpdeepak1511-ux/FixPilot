@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FixPilot — AI-Powered Website Diagnostics</title>
+  <title>FixPilot â€” AI-Powered Website Diagnostics</title>
   <meta name="description" content="Automated Playwright diagnostics and Gemini AI analysis to detect broken links, JS errors, failing APIs, layout shifts, and mobile regressions.">
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,9 +31,9 @@
           <svg class="brand-logo__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#141414" stroke="#292929" stroke-width="1.3"/>
             <path d="M8.5 12V8.5H12M24 8.5H27.5V12M8.5 24V27.5H12" stroke="rgba(255,255,255,0.28)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12.5 12.5H24M12.5 18.5H20.5M12.5 12.5V25" stroke="#FFE600" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="24.5" cy="24.5" r="3.1" fill="#FFE600" fill-opacity="0.16" stroke="#FFE600" stroke-width="1.4"/>
-            <circle cx="24.5" cy="24.5" r="1.1" fill="#FFE600"/>
+            <path d="M12.5 12.5H24M12.5 18.5H20.5M12.5 12.5V25" stroke="#EAF0F6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24.5" cy="24.5" r="3.1" fill="#EAF0F6" fill-opacity="0.16" stroke="#EAF0F6" stroke-width="1.4"/>
+            <circle cx="24.5" cy="24.5" r="1.1" fill="#EAF0F6"/>
           </svg>
           <span class="brand-logo__text">FixPilot</span>
         </a>
@@ -108,7 +108,7 @@
                     <span>Repair Mode</span>
                   </button>
                 </div>
-                <span class="scan-launcher__hint mono">9 Modules • 15 Stages</span>
+                <span class="scan-launcher__hint mono">9 Modules â€¢ 15 Stages</span>
               </div>
 
               <form id="scan-launch-form" novalidate>
@@ -192,10 +192,10 @@
             <p class="feature-card__desc">Audits interactive buttons for accessible names, disabled states, DOM obstruction, and runtime errors triggered on click.</p>
             <div class="bento-visual bento-visual--trace" aria-hidden="true">
               <span class="bento-pill bento-pill--ok">click #nav-cta</span>
-              <span class="bento-arrow">→</span>
+              <span class="bento-arrow">â†’</span>
               <span class="bento-pill bento-pill--err">#submit-order noop</span>
             </div>
-            <div class="feature-card__weight">Weight: 15% • Safe Interaction</div>
+            <div class="feature-card__weight">Weight: 15% â€¢ Safe Interaction</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--7 reveal-on-scroll">
@@ -211,7 +211,7 @@
               <div class="bento-code-line"><span class="bento-code-tag">ReferenceError</span> renderCheckoutSummary is not defined</div>
               <div class="bento-code-line bento-code-line--dim">at HTMLButtonElement.&lt;anonymous&gt; (app.bundle.js:142:9)</div>
             </div>
-            <div class="feature-card__weight">Weight: 15% • Runtime Monitor</div>
+            <div class="feature-card__weight">Weight: 15% â€¢ Runtime Monitor</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--4 reveal-on-scroll">
@@ -227,7 +227,7 @@
               <span><i class="dot dot--ok"></i>200 /docs</span>
               <span><i class="dot dot--err"></i>404 /pricing-archive</span>
             </div>
-            <div class="feature-card__weight">Weight: 10% • HTTP Verification</div>
+            <div class="feature-card__weight">Weight: 10% â€¢ HTTP Verification</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--4 reveal-on-scroll">
@@ -242,10 +242,10 @@
             <div class="bento-visual bento-visual--broken-img mono" aria-hidden="true">
               <span class="broken-img-frame">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="2" x2="22" y2="22"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-                <span>banner-hero.webp • 0×0</span>
+                <span>banner-hero.webp â€¢ 0Ã—0</span>
               </span>
             </div>
-            <div class="feature-card__weight">Weight: 10% • Media Audit</div>
+            <div class="feature-card__weight">Weight: 10% â€¢ Media Audit</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--4 reveal-on-scroll">
@@ -261,7 +261,7 @@
               <span class="bento-form-field">POST /api/v1/contact</span>
               <span class="bento-pill bento-pill--err">500</span>
             </div>
-            <div class="feature-card__weight">Weight: 15% • Validation &amp; Submit</div>
+            <div class="feature-card__weight">Weight: 15% â€¢ Validation &amp; Submit</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--6 reveal-on-scroll">
@@ -277,7 +277,7 @@
               <div class="wf-row"><span>GET /api/v1/status</span><span class="wf-bar"><i style="width:28%;left:0;"></i></span><span class="text-success">200</span></div>
               <div class="wf-row"><span>GET /api/v1/catalog</span><span class="wf-bar"><i class="is-fail" style="width:46%;left:18%;"></i></span><span class="text-danger">500</span></div>
             </div>
-            <div class="feature-card__weight">Weight: 10% • Network Trace</div>
+            <div class="feature-card__weight">Weight: 10% â€¢ Network Trace</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--6 reveal-on-scroll">
@@ -288,13 +288,13 @@
               <span class="feature-card__badge mono">10% weight</span>
             </div>
             <h3 class="feature-card__title">Mobile Responsiveness</h3>
-            <p class="feature-card__desc">Renders across Mobile (390×844), Tablet (768×1024), and Desktop (1440×900) to catch overflow and clipped layouts.</p>
+            <p class="feature-card__desc">Renders across Mobile (390Ã—844), Tablet (768Ã—1024), and Desktop (1440Ã—900) to catch overflow and clipped layouts.</p>
             <div class="bento-visual bento-visual--viewports mono" aria-hidden="true">
               <span class="vp-box vp-box--mobile"><i>390</i></span>
               <span class="vp-box vp-box--tablet"><i>768</i></span>
               <span class="vp-box vp-box--desktop"><i>1440</i></span>
             </div>
-            <div class="feature-card__weight">Weight: 10% • 3 Viewports + Screenshots</div>
+            <div class="feature-card__weight">Weight: 10% â€¢ 3 Viewports + Screenshots</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--7 reveal-on-scroll">
@@ -311,7 +311,7 @@
               <div class="lat-bar"><span>FCP</span><div class="lat-track"><i style="width:42%"></i></div><span>980ms</span></div>
               <div class="lat-bar"><span>LCP</span><div class="lat-track"><i class="is-warn" style="width:76%"></i></div><span>2.84s</span></div>
             </div>
-            <div class="feature-card__weight">Weight: 10% • Lab Core Web Vitals</div>
+            <div class="feature-card__weight">Weight: 10% â€¢ Lab Core Web Vitals</div>
           </article>
 
           <article class="card card--interactive feature-card bento-card bento-card--5 reveal-on-scroll">
@@ -325,10 +325,10 @@
             <p class="feature-card__desc">Computes session-window Cumulative Layout Shift (CLS) before interaction and pinpoints shifting DOM elements.</p>
             <div class="bento-visual bento-visual--cls mono" aria-hidden="true">
               <span class="cls-box cls-box--ghost"></span>
-              <span class="cls-arrow">↕</span>
+              <span class="cls-arrow">â†•</span>
               <span class="cls-box cls-box--shifted">CLS 0.24</span>
             </div>
-            <div class="feature-card__weight">Weight: 5% • CLS Session Window</div>
+            <div class="feature-card__weight">Weight: 5% â€¢ CLS Session Window</div>
           </article>
         </div>
       </div>
@@ -349,10 +349,10 @@
               <div class="step-card__head">
                 <span class="step-card__num mono">01</span>
                 <div class="step-card__diagram" aria-hidden="true">
-                  <svg viewBox="0 0 44 28" fill="none"><rect x="2" y="4" width="40" height="20" rx="5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.4"/><circle cx="10" cy="14" r="3" fill="#FFE600"/><line x1="17" y1="14" x2="35" y2="14" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 44 28" fill="none"><rect x="2" y="4" width="40" height="20" rx="5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.4"/><circle cx="10" cy="14" r="3" fill="#EAF0F6"/><line x1="17" y1="14" x2="35" y2="14" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/></svg>
                 </div>
               </div>
-              <h3 class="step-card__title">01 — Enter your website</h3>
+              <h3 class="step-card__title">01 â€” Enter your website</h3>
               <p class="step-card__desc">FixPilot validates URL safety and SSRF policies, then boots an isolated Chromium context with pre-navigation performance and error observers.</p>
             </div>
 
@@ -360,10 +360,10 @@
               <div class="step-card__head">
                 <span class="step-card__num mono">02</span>
                 <div class="step-card__diagram" aria-hidden="true">
-                  <svg viewBox="0 0 44 28" fill="none"><rect x="2" y="4" width="11" height="9" rx="2.5" stroke="#FFE600" stroke-width="1.4"/><rect x="16.5" y="4" width="11" height="9" rx="2.5" stroke="#FFE600" stroke-width="1.4"/><rect x="31" y="4" width="11" height="9" rx="2.5" stroke="#FFE600" stroke-width="1.4"/><line x1="4" y1="20" x2="40" y2="20" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="20" x2="29" y2="20" stroke="#FFE600" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 44 28" fill="none"><rect x="2" y="4" width="11" height="9" rx="2.5" stroke="#EAF0F6" stroke-width="1.4"/><rect x="16.5" y="4" width="11" height="9" rx="2.5" stroke="#EAF0F6" stroke-width="1.4"/><rect x="31" y="4" width="11" height="9" rx="2.5" stroke="#EAF0F6" stroke-width="1.4"/><line x1="4" y1="20" x2="40" y2="20" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="20" x2="29" y2="20" stroke="#EAF0F6" stroke-width="2" stroke-linecap="round"/></svg>
                 </div>
               </div>
-              <h3 class="step-card__title">02 — Run automated diagnostics</h3>
+              <h3 class="step-card__title">02 â€” Run automated diagnostics</h3>
               <p class="step-card__desc">Every link, image, interactive control, API request, responsive viewport, and layout shift is tested across 9 modules and scored deterministically.</p>
             </div>
 
@@ -371,10 +371,10 @@
               <div class="step-card__head">
                 <span class="step-card__num mono">03</span>
                 <div class="step-card__diagram" aria-hidden="true">
-                  <svg viewBox="0 0 44 28" fill="none"><path d="M12 6l2 4.5L18.5 12 14 13.5 12 18l-2-4.5L5.5 12 10 10.5z" stroke="#FFE600" stroke-width="1.4" stroke-linejoin="round"/><line x1="23" y1="10" x2="39" y2="10" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/><line x1="23" y1="17" x2="34" y2="17" stroke="#34D399" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 44 28" fill="none"><path d="M12 6l2 4.5L18.5 12 14 13.5 12 18l-2-4.5L5.5 12 10 10.5z" stroke="#EAF0F6" stroke-width="1.4" stroke-linejoin="round"/><line x1="23" y1="10" x2="39" y2="10" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/><line x1="23" y1="17" x2="34" y2="17" stroke="#34D399" stroke-width="2" stroke-linecap="round"/></svg>
                 </div>
               </div>
-              <h3 class="step-card__title">03 — Discover intelligent solutions</h3>
+              <h3 class="step-card__title">03 â€” Discover intelligent solutions</h3>
               <p class="step-card__desc">Verified evidence is synthesized by Gemini AI (with deterministic rule-based fallback) into clear root-cause explanations and prioritized fix steps.</p>
             </div>
           </div>
@@ -454,16 +454,16 @@
                   <stop offset="100%" stop-color="#090B10"/>
                 </linearGradient>
                 <linearGradient id="footLogoGrad" x1="10" y1="10" x2="27" y2="27" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFE600"/>
-                  <stop offset="52%" stop-color="#FFE600"/>
-                  <stop offset="100%" stop-color="#FFE600"/>
+                  <stop offset="0%" stop-color="#EAF0F6"/>
+                  <stop offset="52%" stop-color="#EAF0F6"/>
+                  <stop offset="100%" stop-color="#EAF0F6"/>
                 </linearGradient>
               </defs>
               <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#footLogoBg)" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
               <path d="M8.5 12V8.5H12M24 8.5H27.5V12M8.5 24V27.5H12" stroke="rgba(255,255,255,0.28)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M12.5 12.5H24M12.5 18.5H20.5M12.5 12.5V25" stroke="url(#footLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24.5" cy="24.5" r="3.1" fill="#FFE600" fill-opacity="0.16" stroke="#FFE600" stroke-width="1.4"/>
-              <circle cx="24.5" cy="24.5" r="1.1" fill="#FFE600"/>
+              <circle cx="24.5" cy="24.5" r="3.1" fill="#EAF0F6" fill-opacity="0.16" stroke="#EAF0F6" stroke-width="1.4"/>
+              <circle cx="24.5" cy="24.5" r="1.1" fill="#EAF0F6"/>
             </svg>
             <span>FixPilot</span>
           </a>
@@ -497,7 +497,7 @@
       </div>
 
       <div class="site-footer__bottom">
-        <span>FixPilot — Analyze Mode</span>
+        <span>FixPilot â€” Analyze Mode</span>
         <span>Built with Playwright Chromium + Google Gemini AI</span>
       </div>
     </div>

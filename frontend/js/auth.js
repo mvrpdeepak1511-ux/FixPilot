@@ -293,7 +293,12 @@ function renderModalView(view, options = {}) {
         </label>
         <label class="fp-auth-field">
           <span>Password (min 6 characters)</span>
-          <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Create a strong password" />
+          <div class="fp-password-wrap">
+            <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Create a strong password" />
+            <button type="button" class="fp-password-toggle" data-password-toggle="true" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </label>
         <button type="submit" class="btn btn--primary fp-auth-submit" id="fp-auth-submit-btn">Create account</button>
       </form>
@@ -348,7 +353,12 @@ function renderModalView(view, options = {}) {
         </label>
         <label class="fp-auth-field">
           <span>Password</span>
-          <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" />
+          <div class="fp-password-wrap">
+            <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" />
+            <button type="button" class="fp-password-toggle" data-password-toggle="true" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </label>
         <div class="fp-auth-inline-row">
           <button type="button" class="fp-auth-link" data-auth-switch="reset">Forgot password?</button>
@@ -368,6 +378,21 @@ function renderModalView(view, options = {}) {
 function bindModalBodyHandlers(modal) {
   const bodyEl = modal.querySelector('#fp-auth-body');
   if (!bodyEl) return;
+
+  bodyEl.querySelectorAll('[data-password-toggle="true"]').forEach((toggleBtn) => {
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const input = toggleBtn.closest('.fp-password-wrap')?.querySelector('input');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      toggleBtn.setAttribute('aria-pressed', String(show));
+      toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      toggleBtn.innerHTML = show
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    });
+  });
 
   bodyEl.querySelectorAll('[data-auth-switch]').forEach((btn) => {
     btn.addEventListener('click', () => {

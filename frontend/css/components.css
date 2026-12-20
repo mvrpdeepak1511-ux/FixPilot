@@ -1000,6 +1000,39 @@
   border-color: #ffe600;
 }
 
+.fp-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fp-password-wrap input {
+  padding-right: 40px;
+}
+
+.fp-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.fp-password-toggle:hover {
+  color: #ffe600;
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .fp-auth-inline-row {
   display: flex;
   justify-content: flex-end;

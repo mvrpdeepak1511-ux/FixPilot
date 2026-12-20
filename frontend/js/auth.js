@@ -657,12 +657,31 @@ function renderAccountWidgets() {
   }
 }
 
+function ensureCreditsFooter() {
+  if (document.getElementById('fp-credits-footer')) return;
+  const host =
+    document.querySelector('.app-main') ||
+    document.querySelector('.dash-main') ||
+    document.body;
+  const footer = document.createElement('footer');
+  footer.id = 'fp-credits-footer';
+  footer.className = 'fp-credits-footer';
+  footer.innerHTML = `
+    <div class="fp-credits-footer__inner">
+      <p class="fp-credits-footer__line"><strong>Designed by</strong> DEEPAK MADDURI, MANOJ VARMA MUDUNURI, PREMCHAND PAILA, VIJAY SANTHOSH PACHIPALA, ASHISH KUMAR MOGILIGIDDE.</p>
+      <p class="fp-credits-footer__sub">Implementation by <strong>GOOGLE AI</strong>.</p>
+    </div>
+  `;
+  host.appendChild(footer);
+}
+
 export async function initAuthUi({ onAuthResolved } = {}) {
   if (typeof onAuthResolved === 'function') {
     resolvedCallbacks.add(onAuthResolved);
   }
   ensureAuthModal();
   ensureBottomLeftTimerWidget();
+  ensureCreditsFooter();
   const state = await refreshAuthState();
   return state;
 }

@@ -1270,3 +1270,43 @@
   font-weight: 700;
   color: var(--text-primary);
 }
+
+/* Global Credits Footer */
+.fp-credits-footer {
+  width: 100%;
+  margin-top: 40px;
+  padding: 20px 24px 28px;
+  border-top: 1px solid var(--border-primary);
+  background: rgba(12, 35, 56, 0.72);
+  text-align: center;
+}
+
+.fp-credits-footer__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fp-credits-footer__line {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.fp-credits-footer__line strong {
+  color: var(--text-primary);
+}
+
+.fp-credits-footer__sub {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.fp-credits-footer__sub strong {
+  color: var(--accent-primary);
+}

@@ -421,54 +421,45 @@ export async function handleSignOut() {
 }
 
 function renderAccountWidgets() {
-  const targets = [
-    document.querySelector('.app-sidebar__footer'),
-    document.querySelector('.dash-sidebar__footer'),
-  ].filter(Boolean);
+  const dashTopActions = document.querySelector('.dash-topbar__actions');
+  let topBar = document.getElementById('fp-top-auth-bar');
 
-  for (const footer of targets) {
-    let widget = footer.querySelector('.fp-account-widget');
-    if (!widget) {
-      widget = document.createElement('div');
-      widget.className = 'fp-account-widget';
-      footer.appendChild(widget);
-    }
-
-    if (authState.emailVerified && authState.user) {
-      widget.innerHTML = `
-        <div class="fp-account-status fp-account-status--verified">
-          <span class="fp-account-dot" aria-hidden="true"></span>
-          <span class="fp-account-email" title="${escapeHtml(authState.user.email)}">${escapeHtml(authState.user.email)}</span>
-        </div>
-        <button type="button" class="btn btn--ghost btn--sm fp-account-btn" data-auth-action="signout">Sign out</button>
-      `;
+  if (!topBar) {
+    topBar = document.createElement('div');
+    topBar.id = 'fp-top-auth-bar';
+    if (dashTopActions) {
+      topBar.className = 'fp-top-auth-bar fp-top-auth-bar--inline';
+      dashTopActions.appendChild(topBar);
     } else {
-      const modeNote = isGuestModeChosen() ? 'Guest Mode' : 'Guest Mode';
-      widget.innerHTML = `
-        <div class="fp-account-status fp-account-status--guest">
-          <span class="fp-account-dot" aria-hidden="true"></span>
-          <span class="fp-account-email">${modeNote} (Analyze only)</span>
-        </div>
-        <div class="fp-account-actions">
-          <button type="button" class="btn btn--secondary btn--sm fp-account-btn" data-auth-action="signin">Sign in</button>
-          <button type="button" class="btn btn--primary btn--sm fp-account-btn" data-auth-action="signup">Sign up</button>
-        </div>
-      `;
-    }
-
-    const signInBtn = widget.querySelector('[data-auth-action="signin"]');
-    if (signInBtn) {
-      signInBtn.addEventListener('click', () => openAuthModal('signin'));
-    }
-    const signUpBtn = widget.querySelector('[data-auth-action="signup"]');
-    if (signUpBtn) {
-      signUpBtn.addEventListener('click', () => openAuthModal('signup'));
-    }
-    const signOutBtn = widget.querySelector('[data-auth-action="signout"]');
-    if (signOutBtn) {
-      signOutBtn.addEventListener('click', () => handleSignOut());
+      topBar.className = 'fp-top-auth-bar';
+      document.body.appendChild(topBar);
     }
   }
+
+  if (authState.emailVerified && authState.user) {
+    topBar.innerHTML = `
+      <div class="fp-account-status fp-account-status--verified">
+        <span class="fp-account-dot" aria-hidden="true"></span>
+        <span class="fp-account-email" title="${escapeHtml(authState.user.email)}">${escapeHtml(authState.user.email)}</span>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" data-auth-action="signout">Sign out</button>
+    `;
+  } else {
+    topBar.innerHTML = `
+      <div class="fp-account-status fp-account-status--guest">
+        <span class="fp-account-dot" aria-hidden="true"></span>
+        <span class="fp-account-email">Guest Mode</span>
+      </div>
+      <div class="fp-account-actions">
+        <button type="button" class="btn btn--secondary btn--sm" data-auth-action="signin">Sign in</button>
+        <button type="button" class="btn btn--primary btn--sm" data-auth-action="signup">Sign up</button>
+      </div>
+    `;
+  }
+
+  topBar.querySelector('[data-auth-action="signin"]')?.addEventListener('click', () => openAuthModal('signin'));
+  topBar.querySelector('[data-auth-action="signup"]')?.addEventListener('click', () => openAuthModal('signup'));
+  topBar.querySelector('[data-auth-action="signout"]')?.addEventListener('click', () => handleSignOut());
 
   // Also keep mobile bar quick Sign in / Sign up / Account buttons synced if mobile bar exists
   const mobileBar = document.querySelector('.app-mobile-bar, .dash-mobile-bar');

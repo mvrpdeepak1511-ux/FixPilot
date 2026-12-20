@@ -247,7 +247,7 @@ function renderTopBar(report) {
   }
   if (timeEl) timeEl.textContent = formatDateTime(report.createdAt);
   if (modeEl) {
-    modeEl.textContent = report.mode === 'repair' ? 'Auto-Repair Mode' : 'Analyze Mode';
+    modeEl.textContent = report.mode === 'repair' ? 'Repair Mode' : 'Analyze Mode';
   }
   if (statusEl) {
     const st = String(report.status || 'COMPLETED').toUpperCase();
@@ -804,7 +804,7 @@ function openIssueDrawer(issue) {
     </section>
 
     <section id="drawer-repair-section" class="drawer-section" ${existingPatch ? '' : 'hidden'}>
-      <div class="drawer-section__title">Generated Auto-Repair Patch</div>
+      <div class="drawer-section__title">Generated Repair Patch</div>
       <div id="drawer-repair-content">
         ${existingPatch ? renderSinglePatchCardHtml(existingPatch) : ''}
       </div>
@@ -924,7 +924,7 @@ function renderRepairSection(report) {
     container.innerHTML = `
       <div class="card repair-empty-card">
         <div class="text-sm text-secondary">
-          Click <strong>Generate Repair Patches</strong> (or <strong>Auto-Repair Issues</strong> above) to automatically build code fixes and a downloadable <code>.patch</code> file for all ${totalIssues} discovered issues.
+          Click <strong>Generate Repair Patches</strong> (or <strong>Repair Mode</strong> above) to automatically build code fixes and a downloadable <code>.patch</code> file for all ${totalIssues} discovered issues.
         </div>
       </div>
     `;
@@ -932,7 +932,7 @@ function renderRepairSection(report) {
   }
 
   if (subtitle) {
-    const srcLabel = plan.source === 'gemini' ? `Gemini AI (${plan.model || 'Gemini'})` : 'Deterministic Auto-Repair Engine';
+    const srcLabel = plan.source === 'gemini' ? `Gemini AI (${plan.model || 'Gemini'})` : 'Deterministic Repair Engine';
     subtitle.textContent = `${patches.length} ${patches.length === 1 ? 'patch' : 'patches'} generated via ${srcLabel}`;
   }
 
@@ -1358,12 +1358,12 @@ function bindModalsAndControls() {
         document.getElementById('section-repair')?.scrollIntoView({ behavior: 'smooth' });
         showToast({
           type: 'success',
-          title: 'Auto-Repair Complete',
+          title: 'Repair Complete',
           message: `Generated ${data.repairPlan.totalIssuesAddressed} code repair patches.`,
         });
       }
     } catch (error) {
-      showToast({ type: 'error', title: 'Auto-Repair failed', message: error.message });
+      showToast({ type: 'error', title: 'Repair failed', message: error.message });
     } finally {
       if (triggerBtn) triggerBtn.disabled = false;
       if (label) label.textContent = idleLabel;
@@ -1371,7 +1371,7 @@ function bindModalsAndControls() {
   };
 
   document.getElementById('auto-repair-btn')?.addEventListener('click', (e) => {
-    runFullAutoRepair(e.currentTarget, 'Auto-Repair Issues');
+    runFullAutoRepair(e.currentTarget, 'Repair Mode');
   });
 
   document.getElementById('generate-repairs-btn')?.addEventListener('click', (e) => {

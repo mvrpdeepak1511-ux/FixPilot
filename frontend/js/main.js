@@ -38,7 +38,7 @@ function initModeSelectorIndicator() {
       positionTo(tab);
       const labelSpan = submitBtn?.querySelector('span');
       if (labelSpan && !submitBtn?.classList.contains('is-loading')) {
-        labelSpan.textContent = mode === 'repair' ? 'Analyze & Auto-Repair' : 'Analyze Website';
+        labelSpan.textContent = mode === 'repair' ? 'Analyze & Repair' : 'Analyze Website';
       }
     });
   });

@@ -52,10 +52,7 @@
 }
 
 .repair-hero__accent {
-  background: linear-gradient(125deg, #F5F7FA 8%, #C4B5FD 50%, #EAF0F6 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text-primary);
 }
 
 .repair-hero__desc {

@@ -33,8 +33,29 @@ let pendingVerify = {
 };
 
 const FIREBASE_COOLDOWN_KEY = 'fixpilot_firebase_rate_limit_until';
+const FIREBASE_VERIF_COUNT_KEY = 'fixpilot_firebase_verif_count';
+const FIREBASE_MAX_VERIFICATIONS = 5;
 const FIREBASE_COOLDOWN_MS = 5 * 60 * 1000;
 let cooldownIntervalId = null;
+
+function getVerifSentCount() {
+  try {
+    const val = Number.parseInt(localStorage.getItem(FIREBASE_VERIF_COUNT_KEY) || '0', 10);
+    return Number.isFinite(val) && val >= 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function recordVerificationSent() {
+  const next = Math.min(FIREBASE_MAX_VERIFICATIONS, getVerifSentCount() + 1);
+  try {
+    localStorage.setItem(FIREBASE_VERIF_COUNT_KEY, String(next));
+  } catch {
+    // Ignore storage errors
+  }
+  updateBottomLeftTimerUi();
+}
 
 function getFirebaseCooldownUntil() {
   try {
@@ -61,6 +82,7 @@ function startFirebaseCooldown(durationMs = FIREBASE_COOLDOWN_MS) {
   const until = Date.now() + durationMs;
   try {
     localStorage.setItem(FIREBASE_COOLDOWN_KEY, String(until));
+    localStorage.setItem(FIREBASE_VERIF_COUNT_KEY, String(FIREBASE_MAX_VERIFICATIONS));
   } catch {
     // Ignore storage errors
   }
@@ -70,6 +92,7 @@ function startFirebaseCooldown(durationMs = FIREBASE_COOLDOWN_MS) {
 function clearFirebaseCooldown() {
   try {
     localStorage.removeItem(FIREBASE_COOLDOWN_KEY);
+    localStorage.removeItem(FIREBASE_VERIF_COUNT_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -82,7 +105,13 @@ function updateBottomLeftTimerUi() {
   const toggleBtn = container.querySelector('#fp-tilde-toggle-btn');
   const statusEl = container.querySelector('#fp-rate-timer-status');
   const clockEl = container.querySelector('#fp-rate-timer-clock');
+  const leftEl = container.querySelector('#fp-rate-verifs-left');
   const remaining = getRemainingCooldownMs();
+  const verifsLeft = remaining > 0 ? 0 : Math.max(0, FIREBASE_MAX_VERIFICATIONS - getVerifSentCount());
+
+  if (leftEl) {
+    leftEl.textContent = `Verifications left (est.): ${verifsLeft} / ${FIREBASE_MAX_VERIFICATIONS}`;
+  }
 
   if (remaining > 0) {
     toggleBtn?.classList.add('is-cooling');
@@ -119,6 +148,7 @@ function ensureBottomLeftTimerWidget() {
     container.innerHTML = `
       <div id="fp-rate-timer-panel" class="fp-rate-panel" hidden>
         <div class="fp-rate-panel__title">Firebase Email Timer</div>
+        <div id="fp-rate-verifs-left" class="fp-rate-panel__quota">Verifications left (est.): 5 / 5</div>
         <div id="fp-rate-timer-status" class="fp-rate-panel__status">Firebase verification email quota: Ready</div>
         <div id="fp-rate-timer-clock" class="fp-rate-panel__clock tabular-nums">00:00</div>
       </div>
@@ -466,6 +496,7 @@ function bindModalBodyHandlers(modal) {
           pendingToken: res.pendingToken || '',
         };
         if (res.requiresVerification !== false) {
+          recordVerificationSent();
           renderModalView('verify', {
             email,
             message: res.message || 'Verification email sent. Check your inbox.',
@@ -504,6 +535,7 @@ function bindModalBodyHandlers(modal) {
           password: pendingVerify.password,
           pendingToken: pendingVerify.pendingToken,
         });
+        recordVerificationSent();
         setAuthAlert(res.message || 'Verification email sent. Please check your inbox and spam folder.', 'success');
       } catch (err) {
         if (err.code === 'RATE_LIMITED' || err.status === 429) {

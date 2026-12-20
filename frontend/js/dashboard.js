@@ -1,7 +1,9 @@
 import { animateStaggerCards } from './animations.js';
 import {
   createScan,
+  downloadRepairPatch,
   downloadScanReport,
+  generateRepairPlan,
   getScanReport,
   resolveScreenshotUrl,
   retryAiDiagnosis,
@@ -39,6 +41,7 @@ const dashState = {
   scanId: '',
   report: null,
   issues: [],
+  activeDrawerIssueId: null,
   filters: {
     search: '',
     severity: 'all',
@@ -244,7 +247,7 @@ function renderTopBar(report) {
   }
   if (timeEl) timeEl.textContent = formatDateTime(report.createdAt);
   if (modeEl) {
-    modeEl.textContent = 'Analyze Mode';
+    modeEl.textContent = report.mode === 'repair' ? 'Auto-Repair Mode' : 'Analyze Mode';
   }
   if (statusEl) {
     const st = String(report.status || 'COMPLETED').toUpperCase();
@@ -686,6 +689,11 @@ function openIssueDrawer(issue) {
   const bodyEl = document.getElementById('issue-drawer-body');
   if (!backdrop || !bodyEl) return;
 
+  dashState.activeDrawerIssueId = issue.id || null;
+  const existingPatch = (dashState.report?.repairPlan?.patches || []).find(
+    (p) => p.issueId === issue.id
+  );
+
   const sev = getSeverityMeta(issue.severity);
   const ver = getVerificationMeta(issue.verificationStatus);
   const verBadgeClass = getVerificationBadgeClass(issue.verificationStatus, ver.badgeClass);
@@ -794,10 +802,142 @@ function openIssueDrawer(issue) {
           : ''
       }
     </section>
+
+    <section id="drawer-repair-section" class="drawer-section" ${existingPatch ? '' : 'hidden'}>
+      <div class="drawer-section__title">Generated Auto-Repair Patch</div>
+      <div id="drawer-repair-content">
+        ${existingPatch ? renderSinglePatchCardHtml(existingPatch) : ''}
+      </div>
+    </section>
   `;
+
+  const drawerRepairBtn = document.getElementById('drawer-repair-btn');
+  const drawerRepairStatus = document.getElementById('drawer-repair-status');
+  if (drawerRepairBtn) {
+    drawerRepairBtn.disabled = false;
+    drawerRepairBtn.textContent = existingPatch ? 'Regenerate Patch' : 'Repair This Issue';
+  }
+  if (drawerRepairStatus) {
+    drawerRepairStatus.textContent = existingPatch
+      ? `Patch ready (${existingPatch.fileHint})`
+      : 'Generate an automated code patch for this issue';
+  }
 
   backdrop.hidden = false;
   bindLightboxTriggers(bodyEl);
+  bindPatchCopyButtons(bodyEl);
+}
+
+function renderSinglePatchCardHtml(patch) {
+  const sev = getSeverityMeta(patch.severity);
+  const steps = Array.isArray(patch.verificationSteps) ? patch.verificationSteps : [];
+  return `
+    <article class="card repair-patch-card">
+      <div class="repair-patch-card__head">
+        <div>
+          <div class="repair-patch-card__title">${escapeHtml(patch.title || 'Automated Fix')}</div>
+          <div class="repair-patch-card__meta mono text-xs text-muted">
+            ${escapeHtml(patch.fileHint || 'source')} • ${escapeHtml(patch.language || 'code')}
+            ${patch.affectedElement ? ` • ${escapeHtml(patch.affectedElement)}` : ''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge ${sev.badgeClass}">${escapeHtml(sev.label)}</span>
+          <span class="badge badge--success">Patch Ready</span>
+          <button type="button" class="btn btn--secondary btn--sm js-copy-patch" data-patch-code="${escapeHtml(patch.afterCode || '')}">
+            Copy Fix
+          </button>
+        </div>
+      </div>
+
+      <p class="text-xs text-secondary" style="margin-bottom:12px;">${escapeHtml(patch.summary || '')}</p>
+
+      <div class="repair-diff-grid">
+        <div class="repair-diff-box repair-diff-box--before">
+          <div class="repair-diff-box__label">Before (Current Defect)</div>
+          <pre class="detail-code">${escapeHtml(patch.beforeCode || '')}</pre>
+        </div>
+        <div class="repair-diff-box repair-diff-box--after">
+          <div class="repair-diff-box__label">After (Repaired Code)</div>
+          <pre class="detail-code">${escapeHtml(patch.afterCode || '')}</pre>
+        </div>
+      </div>
+
+      ${
+        steps.length > 0
+          ? `<ol class="detail-steps" style="margin-top:12px;">${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`
+          : ''
+      }
+    </article>
+  `;
+}
+
+function bindPatchCopyButtons(root = document) {
+  root.querySelectorAll('.js-copy-patch').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-patch-code') || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast({ type: 'success', title: 'Copied fix', message: 'Repaired code copied to clipboard.' });
+      } catch {
+        showToast({ type: 'warning', title: 'Copy unavailable', message: 'Select and copy the code manually.' });
+      }
+    });
+  });
+}
+
+function renderRepairSection(report) {
+  const container = document.getElementById('repair-patches-container');
+  const subtitle = document.getElementById('repair-status-subtitle');
+  const downloadBtn = document.getElementById('download-patch-btn');
+  const navCount = document.getElementById('nav-count-repair');
+  const genBtn = document.getElementById('generate-repairs-btn');
+  const topBtn = document.getElementById('auto-repair-btn');
+  if (!container) return;
+
+  const plan = report?.repairPlan || null;
+  const patches = Array.isArray(plan?.patches) ? plan.patches : [];
+  const totalIssues = Array.isArray(report?.issues) ? report.issues.length : 0;
+
+  if (navCount) {
+    navCount.textContent = String(patches.length || totalIssues);
+  }
+  if (downloadBtn) {
+    downloadBtn.hidden = patches.length === 0;
+  }
+
+  if (totalIssues === 0) {
+    if (subtitle) subtitle.textContent = 'No defects were detected in this scan.';
+    if (genBtn) genBtn.disabled = true;
+    if (topBtn) topBtn.disabled = true;
+    container.innerHTML = '<div class="card text-sm text-muted">Zero issues found — no repair patches needed.</div>';
+    return;
+  }
+
+  if (genBtn) genBtn.disabled = false;
+  if (topBtn) topBtn.disabled = false;
+
+  if (patches.length === 0) {
+    if (subtitle) {
+      subtitle.textContent = `${totalIssues} ${totalIssues === 1 ? 'issue' : 'issues'} ready for automated patch generation`;
+    }
+    container.innerHTML = `
+      <div class="card repair-empty-card">
+        <div class="text-sm text-secondary">
+          Click <strong>Generate Repair Patches</strong> (or <strong>Auto-Repair Issues</strong> above) to automatically build code fixes and a downloadable <code>.patch</code> file for all ${totalIssues} discovered issues.
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (subtitle) {
+    const srcLabel = plan.source === 'gemini' ? `Gemini AI (${plan.model || 'Gemini'})` : 'Deterministic Auto-Repair Engine';
+    subtitle.textContent = `${patches.length} ${patches.length === 1 ? 'patch' : 'patches'} generated via ${srcLabel}`;
+  }
+
+  container.innerHTML = patches.map(renderSinglePatchCardHtml).join('');
+  bindPatchCopyButtons(container);
 }
 
 function renderAiInsights(report) {
@@ -1065,6 +1205,7 @@ function handleSectionSelection(sectionKey) {
     performance: 'section-performance',
     responsiveness: 'section-responsiveness',
     'ai-insights': 'section-ai-insights',
+    repair: 'section-repair',
     screenshots: 'section-screenshots',
   };
   const el = document.getElementById(targetMap[sectionKey] || 'section-overview');
@@ -1203,6 +1344,92 @@ function bindModalsAndControls() {
       if (label) label.textContent = 'Retry AI Diagnosis';
     }
   });
+
+  const runFullAutoRepair = async (triggerBtn, idleLabel) => {
+    if (!dashState.scanId) return;
+    const label = triggerBtn?.querySelector('span');
+    try {
+      if (triggerBtn) triggerBtn.disabled = true;
+      if (label) label.textContent = 'Repairing...';
+      const data = await generateRepairPlan(dashState.scanId);
+      if (data?.repairPlan && dashState.report) {
+        dashState.report.repairPlan = data.repairPlan;
+        renderRepairSection(dashState.report);
+        document.getElementById('section-repair')?.scrollIntoView({ behavior: 'smooth' });
+        showToast({
+          type: 'success',
+          title: 'Auto-Repair Complete',
+          message: `Generated ${data.repairPlan.totalIssuesAddressed} code repair patches.`,
+        });
+      }
+    } catch (error) {
+      showToast({ type: 'error', title: 'Auto-Repair failed', message: error.message });
+    } finally {
+      if (triggerBtn) triggerBtn.disabled = false;
+      if (label) label.textContent = idleLabel;
+    }
+  };
+
+  document.getElementById('auto-repair-btn')?.addEventListener('click', (e) => {
+    runFullAutoRepair(e.currentTarget, 'Auto-Repair Issues');
+  });
+
+  document.getElementById('generate-repairs-btn')?.addEventListener('click', (e) => {
+    runFullAutoRepair(e.currentTarget, 'Generate Repair Patches');
+  });
+
+  document.getElementById('download-patch-btn')?.addEventListener('click', async () => {
+    if (!dashState.scanId) return;
+    try {
+      const blob = await downloadRepairPatch(dashState.scanId, 'patch');
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = `fixpilot-repair-${dashState.scanId}.patch`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+      showToast({ type: 'success', title: 'Patch downloaded', message: 'Saved .patch file with all generated fixes.' });
+    } catch (error) {
+      showToast({ type: 'error', title: 'Download failed', message: error.message });
+    }
+  });
+
+  document.getElementById('drawer-repair-btn')?.addEventListener('click', async (e) => {
+    const issueId = dashState.activeDrawerIssueId;
+    if (!dashState.scanId || !issueId) return;
+    const btn = e.currentTarget;
+    const statusEl = document.getElementById('drawer-repair-status');
+    try {
+      btn.disabled = true;
+      btn.textContent = 'Generating Fix...';
+      if (statusEl) statusEl.textContent = 'Building code patch for this issue...';
+      const data = await generateRepairPlan(dashState.scanId, { issueId });
+      if (data?.repairPlan && dashState.report) {
+        dashState.report.repairPlan = data.repairPlan;
+        renderRepairSection(dashState.report);
+        const patch = data.repairPlan.patches.find((p) => p.issueId === issueId);
+        const sec = document.getElementById('drawer-repair-section');
+        const content = document.getElementById('drawer-repair-content');
+        if (patch && sec && content) {
+          sec.hidden = false;
+          content.innerHTML = renderSinglePatchCardHtml(patch);
+          bindPatchCopyButtons(content);
+          sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        if (statusEl) statusEl.textContent = patch ? `Patch ready (${patch.fileHint})` : 'Patch generated';
+        btn.textContent = 'Regenerate Patch';
+        showToast({ type: 'success', title: 'Issue patch ready', message: 'Code fix generated for this issue.' });
+      }
+    } catch (error) {
+      btn.textContent = 'Repair This Issue';
+      if (statusEl) statusEl.textContent = error.message || 'Repair failed';
+      showToast({ type: 'error', title: 'Repair failed', message: error.message });
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }
 
 async function initDashboard() {
@@ -1252,6 +1479,7 @@ async function initDashboard() {
     renderModuleSummary(report);
     renderIssuesTable();
     renderAiInsights(report);
+    renderRepairSection(report);
     renderScreenshots(report);
 
     try {

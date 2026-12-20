@@ -464,6 +464,49 @@ export async function retryAiDiagnosis(scanId) {
   );
 }
 
+export async function generateRepairPlan(scanId, { issueId = null } = {}) {
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}/repair`,
+    {
+      method: 'POST',
+      headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify(issueId ? { issueId } : {}),
+    },
+    { retryOnColdStart: true }
+  );
+}
+
+export async function getRepairPlan(scanId) {
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}/repair`,
+    {
+      headers: buildHeaders(scanId),
+    },
+    { retryOnColdStart: true }
+  );
+}
+
+export function getRepairDownloadUrl(scanId, format = 'patch') {
+  const token = getSessionToken(scanId);
+  const base = `/api/scans/${encodeURIComponent(scanId)}/repair/download?format=${encodeURIComponent(format)}`;
+  return buildApiUrl(token ? `${base}&token=${encodeURIComponent(token)}` : base);
+}
+
+export async function downloadRepairPatch(scanId, format = 'patch') {
+  const url = getRepairDownloadUrl(scanId, format);
+  try {
+    const response = await performFetchOnce(url, { headers: buildHeaders(scanId) }, { timeoutMs: 25000 });
+    return response.blob();
+  } catch (err) {
+    if (isTransientBackendError(err)) {
+      await wakeBackend({ maxWaitMs: DEFAULT_WAKE_TIMEOUT_MS });
+      const retryResp = await performFetchOnce(url, { headers: buildHeaders(scanId) }, { timeoutMs: 25000 });
+      return retryResp.blob();
+    }
+    throw err;
+  }
+}
+
 export function getReportDownloadUrl(scanId) {
   const token = getSessionToken(scanId);
   const base = `/api/scans/${encodeURIComponent(scanId)}/report?download=true`;

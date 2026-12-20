@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 import aiRoutes from './routes/aiRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import repairRoutes from './routes/repairRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import scanRoutes from './routes/scanRoutes.js';
 import { startCleanupTimer, stopCleanupTimer } from './services/scanManager.js';
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/scans', scanRoutes);
   app.use('/api/scans', reportRoutes);
   app.use('/api/scans', aiRoutes);
+  app.use('/api/scans', repairRoutes);
   app.use('/api', notFoundHandler);
 
   app.use(

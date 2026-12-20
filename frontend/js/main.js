@@ -4,10 +4,13 @@ import { initHeaderNavigation } from './navigation.js';
 import { showDesktopNotification, showNotificationPermissionPrompt, showToast } from './notifications.js';
 import { initLucideIcons, isValidHttpUrl, normalizeUrlInput } from './utilities.js';
 
+let selectedScanMode = 'analyze';
+
 function initModeSelectorIndicator() {
   const selector = document.querySelector('.mode-selector');
   const indicator = selector?.querySelector('.mode-selector__indicator');
   const tabs = selector ? Array.from(selector.querySelectorAll('.mode-tab')) : [];
+  const submitBtn = document.getElementById('analyze-submit-btn');
   if (!selector || !indicator || !tabs.length) return;
 
   const positionTo = (tab) => {
@@ -19,7 +22,26 @@ function initModeSelectorIndicator() {
   };
 
   const activeTab = selector.querySelector('.mode-tab.is-active') || tabs[0];
+  selectedScanMode = activeTab?.getAttribute('data-mode') === 'repair' ? 'repair' : 'analyze';
   positionTo(activeTab);
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.getAttribute('data-mode') === 'repair' ? 'repair' : 'analyze';
+      selectedScanMode = mode;
+      tabs.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected', 'true');
+      positionTo(tab);
+      const labelSpan = submitBtn?.querySelector('span');
+      if (labelSpan && !submitBtn?.classList.contains('is-loading')) {
+        labelSpan.textContent = mode === 'repair' ? 'Analyze & Auto-Repair' : 'Analyze Website';
+      }
+    });
+  });
 
   if (!prefersReducedMotion()) {
     tabs.forEach((tab) => {
@@ -178,7 +200,7 @@ function initLandingForm() {
       const result = await createScan({
         url: normalizedUrl,
         authorized: true,
-        mode: 'analyze',
+        mode: selectedScanMode,
         useDemo: false,
         onWakeStatus: (status) => {
           if (status.state === 'waking') {

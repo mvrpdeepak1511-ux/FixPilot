@@ -15,9 +15,10 @@ import { runFormTester } from '../testing/formTester.js';
 import { runImageChecker } from '../testing/imageChecker.js';
 import { runLinkChecker } from '../testing/linkChecker.js';
 import { runResponsiveTester } from '../testing/responsiveTester.js';
-import { MODULE_KEYS, SCAN_STATES } from '../utils/constants.js';
+import { MODES, MODULE_KEYS, SCAN_STATES } from '../utils/constants.js';
 import { isAbortError, sanitizeFilename } from '../utils/helpers.js';
 import { createLogger } from '../utils/logger.js';
+import { generateRepairPlan } from './repairService.js';
 import {
   closeBrowser,
   closeContext,
@@ -458,6 +459,13 @@ export async function runScan(scan, options = {}) {
         health,
         aiDiagnosis,
       });
+
+      if (scan.mode === MODES.REPAIR) {
+        finalReport.repairPlan = await generateRepairPlan(
+          { report: finalReport },
+          { signal }
+        );
+      }
 
       await saveReport(scan.scanId, finalReport);
     });

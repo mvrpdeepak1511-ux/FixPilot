@@ -33,14 +33,6 @@ const diagnosisRetrySchema = z
 export function validateCreateScan(req, res, next) {
   const parsed = createScanSchema.parse(req.body || {});
 
-  if (parsed.mode === MODES.REPAIR) {
-    throw new AppError(
-      'Repair Mode is coming in Phase 2. Please use Analyze Mode.',
-      400,
-      'MODE_NOT_AVAILABLE'
-    );
-  }
-
   let resolvedUrl = parsed.url;
   if (parsed.useDemo) {
     if (!env.ALLOW_LOCAL_DEMO) {

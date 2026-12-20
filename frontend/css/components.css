@@ -429,7 +429,7 @@
 
 .fp-complete-popup {
   position: fixed;
-  top: var(--space-6);
+  bottom: var(--space-6);
   right: var(--space-6);
   z-index: calc(var(--z-toast) + 5);
   width: min(390px, calc(100vw - 2 * var(--space-6)));

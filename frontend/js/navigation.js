@@ -181,6 +181,7 @@ export function initDashboardNavigation({ onSectionSelect } = {}) {
     responsiveness: 'section-responsiveness',
     issues: 'section-issues',
     'ai-insights': 'section-ai-insights',
+    repair: 'section-repair',
     screenshots: 'section-screenshots',
   };
 

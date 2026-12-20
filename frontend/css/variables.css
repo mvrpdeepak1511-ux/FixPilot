@@ -4,13 +4,13 @@
      75% deep matte black/charcoal, 15% white/neutral gray, 10% electric yellow
      ========================================================================== */
 
-  /* Core Backgrounds & Surfaces */
-  --background-primary: #080808;
-  --background-secondary: #101010;
-  --background-tertiary: #161616;
-  --surface-card: #141414;
-  --surface-elevated: #1C1C1C;
-  --surface-hover: #222222;
+  /* Core Backgrounds & Surfaces (Midnight Teal Palette — reversible via Git) */
+  --background-primary: #12324E;
+  --background-secondary: #0C2338;
+  --background-tertiary: #193E60;
+  --surface-card: #193E60;
+  --surface-elevated: #214A70;
+  --surface-hover: #285782;
 
   /* Surface Aliases (preserved across page stylesheets) */
   --surface-primary: var(--surface-card);
@@ -21,8 +21,8 @@
   --bg-card: var(--surface-card);
   --bg-elevated: var(--surface-elevated);
   --bg-hover: var(--surface-hover);
-  --bg-glass: rgba(8, 8, 8, 0.84);
-  --bg-glass-elevated: rgba(20, 20, 20, 0.92);
+  --bg-glass: rgba(12, 35, 56, 0.86);
+  --bg-glass-elevated: rgba(25, 62, 96, 0.92);
 
   /* Electric Yellow Accent System */
   --accent-primary: #FFE600;
@@ -43,15 +43,15 @@
   --accent-blue-soft: var(--accent-soft);
 
   /* Typography Ink Hierarchy */
-  --text-primary: #F5F5F5;
-  --text-secondary: #AAAAAA;
-  --text-muted: #909090;
-  --text-inverse: #080808;
+  --text-primary: #EAF0F6;
+  --text-secondary: #D6E2EE;
+  --text-muted: #BACBD9;
+  --text-inverse: #0C2338;
 
   /* Borders */
-  --border-primary: #292929;
-  --border-secondary: #202020;
-  --border-hover: #404040;
+  --border-primary: #44688A;
+  --border-secondary: #335575;
+  --border-hover: #5E82A6;
   --border-subtle: var(--border-secondary);
   --border-accent: var(--accent-border);
   --border-color: var(--border-primary);

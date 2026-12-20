@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fixpilot-web.pages.dev/sitemap.xml

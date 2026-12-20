@@ -1152,3 +1152,81 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Bottom-left hidden Firebase Email Cooldown Timer (~ toggle) */
+.fp-bottom-left-timer {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  z-index: 960;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fp-tilde-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-primary);
+  background: rgba(20, 20, 24, 0.85);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+
+.fp-tilde-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.fp-tilde-btn.is-cooling {
+  border-color: rgba(255, 230, 0, 0.75);
+  color: #ffe600;
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.28);
+}
+
+.fp-rate-panel {
+  width: 240px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 16, 20, 0.96);
+  border: 1px solid var(--border-primary);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+}
+
+.fp-rate-panel[hidden] {
+  display: none;
+}
+
+.fp-rate-panel__title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffe600;
+  margin-bottom: 4px;
+}
+
+.fp-rate-panel__status {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.fp-rate-panel__clock {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}

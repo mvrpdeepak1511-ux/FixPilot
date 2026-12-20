@@ -32,6 +32,112 @@ let pendingVerify = {
   pendingToken: '',
 };
 
+const FIREBASE_COOLDOWN_KEY = 'fixpilot_firebase_rate_limit_until';
+const FIREBASE_COOLDOWN_MS = 5 * 60 * 1000;
+let cooldownIntervalId = null;
+
+function getFirebaseCooldownUntil() {
+  try {
+    const val = Number(localStorage.getItem(FIREBASE_COOLDOWN_KEY) || 0);
+    return Number.isFinite(val) ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getRemainingCooldownMs() {
+  const remaining = getFirebaseCooldownUntil() - Date.now();
+  return remaining > 0 ? remaining : 0;
+}
+
+function formatCooldownMmSs(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function startFirebaseCooldown(durationMs = FIREBASE_COOLDOWN_MS) {
+  const until = Date.now() + durationMs;
+  try {
+    localStorage.setItem(FIREBASE_COOLDOWN_KEY, String(until));
+  } catch {
+    // Ignore storage errors
+  }
+  updateBottomLeftTimerUi();
+}
+
+function clearFirebaseCooldown() {
+  try {
+    localStorage.removeItem(FIREBASE_COOLDOWN_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  updateBottomLeftTimerUi();
+}
+
+function updateBottomLeftTimerUi() {
+  const container = document.getElementById('fp-bottom-left-timer');
+  if (!container) return;
+  const toggleBtn = container.querySelector('#fp-tilde-toggle-btn');
+  const statusEl = container.querySelector('#fp-rate-timer-status');
+  const clockEl = container.querySelector('#fp-rate-timer-clock');
+  const remaining = getRemainingCooldownMs();
+
+  if (remaining > 0) {
+    toggleBtn?.classList.add('is-cooling');
+    if (statusEl) statusEl.textContent = 'Firebase verification email limit depleted. Retry in:';
+    if (clockEl) clockEl.textContent = formatCooldownMmSs(remaining);
+    if (!cooldownIntervalId) {
+      cooldownIntervalId = setInterval(() => {
+        if (getRemainingCooldownMs() <= 0) {
+          clearInterval(cooldownIntervalId);
+          cooldownIntervalId = null;
+          clearFirebaseCooldown();
+        } else {
+          updateBottomLeftTimerUi();
+        }
+      }, 1000);
+    }
+  } else {
+    toggleBtn?.classList.remove('is-cooling');
+    if (statusEl) statusEl.textContent = 'Firebase verification email quota: Ready';
+    if (clockEl) clockEl.textContent = '00:00';
+    if (cooldownIntervalId) {
+      clearInterval(cooldownIntervalId);
+      cooldownIntervalId = null;
+    }
+  }
+}
+
+function ensureBottomLeftTimerWidget() {
+  let container = document.getElementById('fp-bottom-left-timer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'fp-bottom-left-timer';
+    container.className = 'fp-bottom-left-timer';
+    container.innerHTML = `
+      <div id="fp-rate-timer-panel" class="fp-rate-panel" hidden>
+        <div class="fp-rate-panel__title">Firebase Email Timer</div>
+        <div id="fp-rate-timer-status" class="fp-rate-panel__status">Firebase verification email quota: Ready</div>
+        <div id="fp-rate-timer-clock" class="fp-rate-panel__clock tabular-nums">00:00</div>
+      </div>
+      <button type="button" id="fp-tilde-toggle-btn" class="fp-tilde-btn" title="Toggle Firebase email timer (~)" aria-expanded="false" aria-controls="fp-rate-timer-panel">~</button>
+    `;
+    document.body.appendChild(container);
+
+    const toggleBtn = container.querySelector('#fp-tilde-toggle-btn');
+    const panel = container.querySelector('#fp-rate-timer-panel');
+    toggleBtn?.addEventListener('click', () => {
+      if (!panel) return;
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      toggleBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+  updateBottomLeftTimerUi();
+}
+
 const resolvedCallbacks = new Set();
 let modalInitialized = false;
 let currentView = 'signin';
@@ -346,7 +452,12 @@ function bindModalBodyHandlers(modal) {
         await refreshAuthState();
         closeAuthModal();
       } catch (err) {
-        setAuthAlert(err.message || 'Could not create account.', 'error');
+        if (err.code === 'RATE_LIMITED' || err.status === 429) {
+          startFirebaseCooldown();
+          setAuthAlert(`${err.message} (Cooldown timer started: ${formatCooldownMmSs(getRemainingCooldownMs())})`, 'error');
+        } else {
+          setAuthAlert(err.message || 'Could not create account.', 'error');
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -370,7 +481,12 @@ function bindModalBodyHandlers(modal) {
         });
         setAuthAlert(res.message || 'Verification email sent. Please check your inbox and spam folder.', 'success');
       } catch (err) {
-        setAuthAlert(err.message || 'Failed to resend verification email. Try signing in again.', 'error');
+        if (err.code === 'RATE_LIMITED' || err.status === 429) {
+          startFirebaseCooldown();
+          setAuthAlert(`${err.message} (Cooldown timer started: ${formatCooldownMmSs(getRemainingCooldownMs())})`, 'error');
+        } else {
+          setAuthAlert(err.message || 'Failed to resend verification email. Try signing in again.', 'error');
+        }
       } finally {
         resendBtn.disabled = false;
         resendBtn.textContent = 'Resend verification email';
@@ -489,6 +605,7 @@ export async function initAuthUi({ onAuthResolved } = {}) {
     resolvedCallbacks.add(onAuthResolved);
   }
   ensureAuthModal();
+  ensureBottomLeftTimerWidget();
   const state = await refreshAuthState();
   return state;
 }

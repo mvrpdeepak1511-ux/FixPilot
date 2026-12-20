@@ -39,6 +39,18 @@ function mapFirebaseError(firebaseMsg) {
   if (code.includes('INVALID_ID_TOKEN') || code.includes('TOKEN_EXPIRED')) {
     return new AppError('Your session has expired. Please sign in again.', 401, 'TOKEN_EXPIRED');
   }
+  if (code.includes('API_KEY_INVALID') || code.includes('API key not valid')) {
+    return new AppError('Server Firebase Web API key is invalid. Check FIREBASE_WEB_API_KEY in Render (remove quotes/spaces).', 503, 'FIREBASE_API_KEY_INVALID');
+  }
+  if (code.includes('OPERATION_NOT_ALLOWED')) {
+    return new AppError('Email/Password sign-in is disabled in Firebase Authentication.', 503, 'EMAIL_PASSWORD_DISABLED');
+  }
+  if (code.includes('CONFIGURATION_NOT_FOUND')) {
+    return new AppError('Firebase Authentication is not initialized for this project.', 503, 'FIREBASE_NOT_INITIALIZED');
+  }
+  if (code.includes('INVALID_EMAIL')) {
+    return new AppError('Please enter a valid email address.', 400, 'INVALID_EMAIL');
+  }
   return new AppError('Authentication request failed.', 400, 'AUTH_ERROR');
 }
 

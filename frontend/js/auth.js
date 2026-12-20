@@ -669,7 +669,7 @@ function ensureCreditsFooter() {
   footer.innerHTML = `
     <div class="fp-credits-footer__inner">
       <p class="fp-credits-footer__line"><strong>Designed by</strong> DEEPAK MADDURI, MANOJ VARMA MUDUNURI, PREMCHAND PAILA, VIJAY SANTHOSH PACHIPALA, ASHISH KUMAR MOGILIGIDDE.</p>
-      <p class="fp-credits-footer__sub">Implementation by <strong>GOOGLE AI</strong>.</p>
+      <p class="fp-credits-footer__line"><strong>Implementation by</strong> GOOGLE AI.</p>
     </div>
   `;
   host.appendChild(footer);

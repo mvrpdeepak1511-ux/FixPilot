@@ -287,9 +287,13 @@ document.addEventListener('DOMContentLoaded', () => {
         noticeEl.hidden = false;
         noticeEl.innerHTML = `
           <span><strong>Guest Mode:</strong> Scan history is stored locally in this browser&apos;s <code>localStorage</code> (up to 10 recent scans). Signing in preserves your guest session without importing local guest history into your account.</span>
-          <button type="button" class="btn btn--secondary btn--sm" id="fp-history-signin-btn">Sign in</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn--secondary btn--sm" id="fp-history-signin-btn">Sign in</button>
+            <button type="button" class="btn btn--primary btn--sm" id="fp-history-signup-btn">Sign up</button>
+          </div>
         `;
         noticeEl.querySelector('#fp-history-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+        noticeEl.querySelector('#fp-history-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
       } else if (noticeEl) {
         noticeEl.hidden = true;
       }

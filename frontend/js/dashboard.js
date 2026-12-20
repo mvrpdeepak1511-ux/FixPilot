@@ -1882,9 +1882,13 @@ function syncDashboardAuthState(authState) {
     if (!canRepair) {
       authGate.innerHTML = `
         <span><strong>Guest Mode (Analyze only):</strong> Repair Mode and GitHub repository connection require a signed-in account with a verified email address.</span>
-        <button type="button" class="btn btn--secondary btn--sm" id="dash-repair-signin-btn">Sign in</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn--secondary btn--sm" id="dash-repair-signin-btn">Sign in</button>
+          <button type="button" class="btn btn--primary btn--sm" id="dash-repair-signup-btn">Sign up</button>
+        </div>
       `;
       authGate.querySelector('#dash-repair-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+      authGate.querySelector('#dash-repair-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
     }
   }
 

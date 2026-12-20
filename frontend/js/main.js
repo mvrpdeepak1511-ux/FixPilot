@@ -316,10 +316,12 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           hint.hidden = false;
           hint.innerHTML = `
-            <span>Guest Mode: Analyze Mode only. Sign in with a verified account to unlock Repair Mode &amp; GitHub.</span>
+            <span>Guest Mode: Analyze Mode only. Sign in or sign up with a verified account to unlock Repair Mode &amp; GitHub.</span>
             <button type="button" class="fp-auth-link" id="fp-hint-signin-btn">Sign in</button>
+            <button type="button" class="fp-auth-link" id="fp-hint-signup-btn">Sign up</button>
           `;
           hint.querySelector('#fp-hint-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+          hint.querySelector('#fp-hint-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
         } else if (hint) {
           hint.hidden = true;
         }

@@ -826,13 +826,22 @@
   white-space: nowrap;
 }
 
+.fp-account-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .fp-account-btn {
+  flex: 1;
   width: 100%;
   justify-content: center;
 }
 
-.fp-mobile-auth-btn {
+.fp-mobile-auth-actions {
   margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 /* Auth Modal */

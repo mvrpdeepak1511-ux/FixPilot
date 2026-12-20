@@ -449,7 +449,10 @@ function renderAccountWidgets() {
           <span class="fp-account-dot" aria-hidden="true"></span>
           <span class="fp-account-email">${modeNote} (Analyze only)</span>
         </div>
-        <button type="button" class="btn btn--secondary btn--sm fp-account-btn" data-auth-action="signin">Sign in</button>
+        <div class="fp-account-actions">
+          <button type="button" class="btn btn--secondary btn--sm fp-account-btn" data-auth-action="signin">Sign in</button>
+          <button type="button" class="btn btn--primary btn--sm fp-account-btn" data-auth-action="signup">Sign up</button>
+        </div>
       `;
     }
 
@@ -457,28 +460,35 @@ function renderAccountWidgets() {
     if (signInBtn) {
       signInBtn.addEventListener('click', () => openAuthModal('signin'));
     }
+    const signUpBtn = widget.querySelector('[data-auth-action="signup"]');
+    if (signUpBtn) {
+      signUpBtn.addEventListener('click', () => openAuthModal('signup'));
+    }
     const signOutBtn = widget.querySelector('[data-auth-action="signout"]');
     if (signOutBtn) {
       signOutBtn.addEventListener('click', () => handleSignOut());
     }
   }
 
-  // Also keep mobile bar quick Sign in / Account button synced if mobile bar exists
+  // Also keep mobile bar quick Sign in / Sign up / Account buttons synced if mobile bar exists
   const mobileBar = document.querySelector('.app-mobile-bar, .dash-mobile-bar');
   if (mobileBar) {
-    let mobileAuthBtn = mobileBar.querySelector('.fp-mobile-auth-btn');
-    if (!mobileAuthBtn) {
-      mobileAuthBtn = document.createElement('button');
-      mobileAuthBtn.type = 'button';
-      mobileAuthBtn.className = 'btn btn--secondary btn--sm fp-mobile-auth-btn';
-      mobileBar.appendChild(mobileAuthBtn);
+    let mobileActions = mobileBar.querySelector('.fp-mobile-auth-actions');
+    if (!mobileActions) {
+      mobileActions = document.createElement('div');
+      mobileActions.className = 'fp-mobile-auth-actions';
+      mobileBar.appendChild(mobileActions);
     }
     if (authState.emailVerified && authState.user) {
-      mobileAuthBtn.textContent = 'Sign out';
-      mobileAuthBtn.onclick = () => handleSignOut();
+      mobileActions.innerHTML = `<button type="button" class="btn btn--secondary btn--sm" data-mobile-auth="signout">Sign out</button>`;
+      mobileActions.querySelector('[data-mobile-auth="signout"]').onclick = () => handleSignOut();
     } else {
-      mobileAuthBtn.textContent = 'Sign in';
-      mobileAuthBtn.onclick = () => openAuthModal('signin');
+      mobileActions.innerHTML = `
+        <button type="button" class="btn btn--secondary btn--sm" data-mobile-auth="signin">Sign in</button>
+        <button type="button" class="btn btn--primary btn--sm" data-mobile-auth="signup">Sign up</button>
+      `;
+      mobileActions.querySelector('[data-mobile-auth="signin"]').onclick = () => openAuthModal('signin');
+      mobileActions.querySelector('[data-mobile-auth="signup"]').onclick = () => openAuthModal('signup');
     }
   }
 }

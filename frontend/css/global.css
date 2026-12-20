@@ -135,8 +135,8 @@ body::before {
   left: 0;
   bottom: 0;
   width: 250px;
-  background: #0D0D0D;
-  border-right: 1px solid #242424;
+  background: var(--background-secondary);
+  border-right: 1px solid var(--border-primary);
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -153,7 +153,7 @@ body::before {
   justify-content: space-between;
   gap: 8px;
   padding: 4px 4px 14px;
-  border-bottom: 1px solid #202020;
+  border-bottom: 1px solid var(--border-secondary);
   min-height: 48px;
 }
 
@@ -220,9 +220,9 @@ body::before {
 }
 
 .app-sidebar__collapse:hover {
-  background: #1C1C1C;
-  color: #FFE600;
-  border-color: #363636;
+  background: var(--surface-hover);
+  color: var(--accent-primary);
+  border-color: var(--border-hover);
 }
 
 .app-sidebar__close {
@@ -230,9 +230,9 @@ body::before {
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  border: 1px solid #242424;
-  background: #141414;
-  color: #F5F5F5;
+  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-primary);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -255,7 +255,7 @@ body::before {
   border: 1px solid transparent;
   font-size: var(--text-sm);
   font-weight: 500;
-  color: #AAAAAA;
+  color: var(--text-secondary);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -272,14 +272,14 @@ body::before {
 }
 
 .app-sidebar__link:hover {
-  background: #1C1C1C;
-  color: #F5F5F5;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .app-sidebar__link.is-active {
-  background: rgba(255, 230, 0, 0.08);
-  color: #FFE600;
-  border-color: rgba(255, 230, 0, 0.22);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border-color: var(--accent-border);
   font-weight: 600;
 }
 
@@ -291,7 +291,7 @@ body::before {
   bottom: 8px;
   width: 3px;
   border-radius: 9999px;
-  background: #FFE600;
+  background: var(--accent-primary);
 }
 
 .app-sidebar__label {
@@ -302,7 +302,7 @@ body::before {
 .app-sidebar__footer {
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid #202020;
+  border-top: 1px solid var(--border-secondary);
   display: flex;
   flex-direction: column;
   gap: 8px;

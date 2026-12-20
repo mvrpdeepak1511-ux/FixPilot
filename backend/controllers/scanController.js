@@ -1,5 +1,7 @@
 import { env } from '../config/environment.js';
+import { attachAuthUser } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { MODES } from '../utils/constants.js';
 import { evaluateTargetPolicy } from '../security/requestPolicy.js';
 import { validateTargetUrl } from '../security/urlValidator.js';
 import {
@@ -22,6 +24,23 @@ export async function listScans(req, res) {
 
 export async function createScan(req, res) {
   const { url, mode } = req.validatedBody;
+  if (mode === MODES.REPAIR) {
+    await new Promise((resolve) => attachAuthUser(req, res, resolve));
+    if (!req.user) {
+      throw new AppError(
+        'Sign in with a verified account to use Repair Mode. Guests can use Analyze Mode.',
+        401,
+        'AUTH_REQUIRED'
+      );
+    }
+    if (!req.user.emailVerified) {
+      throw new AppError(
+        'Please verify your email address before using Repair Mode.',
+        403,
+        'EMAIL_NOT_VERIFIED'
+      );
+    }
+  }
   const validated = await validateTargetUrl(url);
   const policy = evaluateTargetPolicy(validated);
   const sessionToken = resolveSessionToken(req);

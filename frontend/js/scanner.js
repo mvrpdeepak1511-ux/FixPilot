@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from './animations.js';
 import { cancelScan, getScanStatus, isTransientBackendError, openScanEvents } from './api.js';
+import { initAuthUi } from './auth.js';
 import { initHeaderNavigation } from './navigation.js';
 import { notifyScanComplete, notifyScanFailed, showNotificationPermissionPrompt, showToast } from './notifications.js';
 import {
@@ -663,4 +664,7 @@ async function initScannerPage() {
   }, 3500);
 }
 
-document.addEventListener('DOMContentLoaded', initScannerPage);
+document.addEventListener('DOMContentLoaded', () => {
+  initAuthUi();
+  initScannerPage();
+});

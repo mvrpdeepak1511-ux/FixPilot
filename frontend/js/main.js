@@ -1,4 +1,5 @@
 import { createScan, isBackendReady, isTransientBackendError, onBackendStatus, wakeBackend } from './api.js';
+import { getCurrentAuthState, initAuthUi, openAuthModal } from './auth.js';
 import { initAmbientEffects, initLandingAnimations, prefersReducedMotion } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
 import { showDesktopNotification, showNotificationPermissionPrompt, showToast } from './notifications.js';
@@ -28,6 +29,13 @@ function initModeSelectorIndicator() {
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const mode = tab.getAttribute('data-mode') === 'repair' ? 'repair' : 'analyze';
+      if (mode === 'repair' && !getCurrentAuthState().emailVerified) {
+        openAuthModal('signin', {
+          message: 'Repair Mode requires a signed-in account with a verified email address.',
+          messageType: 'warning',
+        });
+        return;
+      }
       selectedScanMode = mode;
       tabs.forEach((t) => {
         t.classList.remove('is-active');
@@ -284,6 +292,40 @@ document.addEventListener('DOMContentLoaded', () => {
   initModeSelectorIndicator();
   initFaqAccordion();
   initLandingForm();
+  initAuthUi({
+    onAuthResolved: (authState) => {
+      const selector = document.querySelector('.mode-selector');
+      const analyzeTab = selector?.querySelector('.mode-tab[data-mode="analyze"]');
+      const repairTab = selector?.querySelector('.mode-tab[data-mode="repair"]');
+      if (repairTab) {
+        const canRepair = Boolean(authState?.emailVerified);
+        repairTab.hidden = !canRepair;
+        repairTab.disabled = !canRepair;
+        if (!canRepair && selectedScanMode === 'repair' && analyzeTab) {
+          analyzeTab.click();
+        }
+      }
+      if (selector) {
+        let hint = document.getElementById('fp-guest-mode-hint');
+        if (!authState?.emailVerified) {
+          if (!hint) {
+            hint = document.createElement('div');
+            hint.id = 'fp-guest-mode-hint';
+            hint.className = 'fp-mode-hint';
+            selector.insertAdjacentElement('afterend', hint);
+          }
+          hint.hidden = false;
+          hint.innerHTML = `
+            <span>Guest Mode: Analyze Mode only. Sign in with a verified account to unlock Repair Mode &amp; GitHub.</span>
+            <button type="button" class="fp-auth-link" id="fp-hint-signin-btn">Sign in</button>
+          `;
+          hint.querySelector('#fp-hint-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+        } else if (hint) {
+          hint.hidden = true;
+        }
+      }
+    },
+  });
   checkBackendReadiness();
   showNotificationPermissionPrompt();
 });

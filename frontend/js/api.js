@@ -2,6 +2,8 @@ import { getSessionToken, storeSessionToken } from './utilities.js';
 
 export const PRODUCTION_API_BASE = 'https://fixpilot-jmhu.onrender.com';
 const API_BASE_STORAGE_KEY = 'fixpilot_api_base';
+const AUTH_TOKEN_STORAGE_KEY = 'fixpilot_auth_token';
+const GUEST_MODE_STORAGE_KEY = 'fixpilot_guest_mode';
 const DEFAULT_WAKE_TIMEOUT_MS = 90000;
 const HEALTH_ATTEMPT_TIMEOUT_MS = 10000;
 const WAKE_RETRY_DELAY_MS = 2500;
@@ -118,7 +120,51 @@ function buildHeaders(scanId, extra = {}) {
   if (token) {
     headers['X-FixPilot-Token'] = token;
   }
+  const authToken = getStoredAuthToken();
+  if (authToken && !headers.Authorization) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
   return headers;
+}
+
+export function getStoredAuthToken() {
+  try {
+    return window.localStorage?.getItem(AUTH_TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAuthToken(token) {
+  try {
+    if (token) {
+      window.localStorage?.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage?.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function isGuestModeChosen() {
+  try {
+    return window.localStorage?.getItem(GUEST_MODE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setGuestModeChosen(enabled) {
+  try {
+    if (enabled) {
+      window.localStorage?.setItem(GUEST_MODE_STORAGE_KEY, '1');
+    } else {
+      window.localStorage?.removeItem(GUEST_MODE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function notifyBackendStatus(detail) {
@@ -200,6 +246,13 @@ async function parseErrorResponse(response) {
 
 async function performFetchOnce(pathOrUrl, options = {}, { timeoutMs = 20000 } = {}) {
   const resolvedUrl = buildApiUrl(pathOrUrl);
+  const authToken = getStoredAuthToken();
+  const mergedHeaders = {
+    ...(options.headers || {}),
+  };
+  if (authToken && !mergedHeaders.Authorization) {
+    mergedHeaders.Authorization = `Bearer ${authToken}`;
+  }
   let response;
   try {
     response = await fetchWithTimeout(
@@ -207,6 +260,7 @@ async function performFetchOnce(pathOrUrl, options = {}, { timeoutMs = 20000 } =
       {
         credentials: getCredentialsMode(),
         ...options,
+        headers: mergedHeaders,
       },
       timeoutMs
     );
@@ -543,4 +597,108 @@ export function resolveScreenshotUrl(scanId, filename, providedUrl = '') {
   if (!scanId || !filename) return '';
   const base = `/api/scans/${encodeURIComponent(scanId)}/screenshots/${encodeURIComponent(filename)}`;
   return buildApiUrl(token ? `${base}?token=${encodeURIComponent(token)}` : base);
+}
+
+
+/* ==========================================================================
+   Authentication & GitHub Integration API
+   ========================================================================== */
+
+export async function getAuthStatus() {
+  return requestJson('/api/auth/me', {}, { retryOnColdStart: true });
+}
+
+export async function registerUser({ email, password }) {
+  return requestJson('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function loginUser({ email, password }) {
+  const data = await requestJson('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (data?.authToken) {
+    setStoredAuthToken(data.authToken);
+    setGuestModeChosen(false);
+  }
+  return data;
+}
+
+export async function resendVerificationEmail({ email, password, pendingToken } = {}) {
+  return requestJson('/api/auth/resend-verification', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email, password, pendingToken }),
+  });
+}
+
+export async function requestPasswordReset({ email }) {
+  return requestJson('/api/auth/password-reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function logoutUser() {
+  try {
+    await requestJson('/api/auth/logout', { method: 'POST' });
+  } finally {
+    setStoredAuthToken('');
+  }
+}
+
+export async function getGithubStatus() {
+  return requestJson('/api/github/status', {}, { retryOnColdStart: true });
+}
+
+export async function startGithubConnect(returnTo = window.location.href) {
+  const data = await requestJson(
+    `/api/github/connect?mode=json&returnTo=${encodeURIComponent(returnTo)}`
+  );
+  if (data?.authorizeUrl) {
+    window.location.href = data.authorizeUrl;
+  }
+  return data;
+}
+
+export async function disconnectGithub() {
+  return requestJson('/api/github/disconnect', { method: 'POST' });
+}
+
+export async function listGithubRepos() {
+  return requestJson('/api/github/repos');
+}
+
+export async function listGithubBranches(owner, repo) {
+  return requestJson(`/api/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`);
+}
+
+export async function proposeRepoRepairs(scanId, { owner, repo, branch }) {
+  return requestJson(`/api/scans/${encodeURIComponent(scanId)}/repair/propose`, {
+    method: 'POST',
+    headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ owner, repo, branch }),
+  });
+}
+
+export async function applyRepoRepairs(scanId, { owner, repo, baseBranch, approved, approvedEdits }) {
+  return requestJson(`/api/scans/${encodeURIComponent(scanId)}/repair/apply-repo`, {
+    method: 'POST',
+    headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ owner, repo, baseBranch, approved, approvedEdits }),
+  });
+}
+
+export async function createRepoPullRequest(scanId, { owner, repo, branchName, baseBranch, approvedPr, title, body }) {
+  return requestJson(`/api/scans/${encodeURIComponent(scanId)}/repair/pr`, {
+    method: 'POST',
+    headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ owner, repo, branchName, baseBranch, approvedPr, title, body }),
+  });
 }

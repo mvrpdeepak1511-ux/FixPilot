@@ -479,20 +479,22 @@
             <div class="dash-section__head">
               <div>
                 <h2 class="dash-section__title">AI Repair Patches</h2>
-                <p class="text-xs text-secondary" id="repair-status-subtitle">Generate ready-to-apply code fixes for all discovered defects</p>
+                <p class="text-xs text-secondary" id="repair-status-subtitle">Isolated Chromium repair preview (does not modify any GitHub repository automatically)</p>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" id="repair-preview-actions">
                 <button type="button" id="download-patch-btn" class="btn btn--secondary btn--sm" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span>Download .patch</span>
                 </button>
                 <button type="button" id="generate-repairs-btn" class="btn btn--primary btn--sm">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                  <span>Generate Repair Patches</span>
+                  <span>Run Isolated Repair Preview</span>
                 </button>
               </div>
             </div>
+            <div id="repair-auth-gate" class="fp-guest-notice" hidden></div>
             <div id="repair-patches-container" class="repair-patches-grid"></div>
+            <div id="github-repo-repair-panel" class="fp-github-panel" hidden></div>
           </section>
 
           <section id="section-screenshots" class="dash-section">

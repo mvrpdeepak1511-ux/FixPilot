@@ -1,14 +1,23 @@
 import { animateStaggerCards } from './animations.js';
 import {
   applyRepairPatches,
+  applyRepoRepairs,
+  createRepoPullRequest,
   createScan,
+  disconnectGithub,
   downloadRepairPatch,
   downloadScanReport,
   generateRepairPlan,
+  getGithubStatus,
   getScanReport,
+  listGithubBranches,
+  listGithubRepos,
+  proposeRepoRepairs,
   resolveScreenshotUrl,
   retryAiDiagnosis,
+  startGithubConnect,
 } from './api.js';
+import { getCurrentAuthState, initAuthUi, openAuthModal } from './auth.js';
 import { renderCategoryChart, renderHealthRing, renderSeverityChart } from './charts.js';
 import { initDashboardNavigation } from './navigation.js';
 import { showCompletionPopup, showToast } from './notifications.js';
@@ -1496,11 +1505,19 @@ function bindModalsAndControls() {
   };
 
   document.getElementById('auto-repair-btn')?.addEventListener('click', (e) => {
+    if (!getCurrentAuthState().emailVerified) {
+      openAuthModal('signin', { message: 'Sign in with a verified email to run Repair Mode.', messageType: 'warning' });
+      return;
+    }
     runFullAutoRepair(e.currentTarget, 'Repair Mode');
   });
 
   document.getElementById('generate-repairs-btn')?.addEventListener('click', (e) => {
-    runFullAutoRepair(e.currentTarget, 'Generate Repair Patches');
+    if (!getCurrentAuthState().emailVerified) {
+      openAuthModal('signin', { message: 'Sign in with a verified email to run Repair Mode.', messageType: 'warning' });
+      return;
+    }
+    runFullAutoRepair(e.currentTarget, 'Run Isolated Repair Preview');
   });
 
   document.getElementById('download-patch-btn')?.addEventListener('click', async () => {
@@ -1522,6 +1539,10 @@ function bindModalsAndControls() {
   });
 
   document.getElementById('drawer-repair-btn')?.addEventListener('click', async (e) => {
+    if (!getCurrentAuthState().emailVerified) {
+      openAuthModal('signin', { message: 'Sign in with a verified email to generate repair patches.', messageType: 'warning' });
+      return;
+    }
     const issueId = dashState.activeDrawerIssueId;
     if (!dashState.scanId || !issueId) return;
     const btn = e.currentTarget;
@@ -1557,10 +1578,328 @@ function bindModalsAndControls() {
   });
 }
 
+const githubState = {
+  connected: false,
+  login: '',
+  repos: [],
+  branches: [],
+  selectedRepo: '',
+  selectedBranch: '',
+  proposal: null,
+  appliedResult: null,
+  prResult: null,
+  error: '',
+};
+
+async function loadGithubPanelData() {
+  const panel = document.getElementById('github-repo-repair-panel');
+  if (!panel) return;
+  if (!getCurrentAuthState().emailVerified) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+
+  const ghParam = getQueryParam('github');
+  const ghError = getQueryParam('github_error');
+  if (ghError) {
+    githubState.error = `GitHub authorization failed: ${ghError}`;
+  } else if (ghParam === 'connected') {
+    githubState.error = '';
+  }
+
+  try {
+    const status = await getGithubStatus();
+    githubState.connected = Boolean(status?.connected);
+    githubState.login = status?.login || status?.githubLogin || '';
+    if (githubState.connected && githubState.repos.length === 0) {
+      const repoRes = await listGithubRepos();
+      githubState.repos = repoRes?.repositories || [];
+      if (githubState.repos.length && !githubState.selectedRepo) {
+        githubState.selectedRepo = githubState.repos[0].fullName;
+        githubState.selectedBranch = githubState.repos[0].defaultBranch || 'main';
+      }
+      if (githubState.selectedRepo) {
+        const [owner, repo] = githubState.selectedRepo.split('/');
+        const branchRes = await listGithubBranches(owner, repo);
+        githubState.branches = branchRes?.branches || [];
+      }
+    }
+  } catch (err) {
+    githubState.error = err.message || 'Could not query GitHub status.';
+    if (err.code === 'GITHUB_EXPIRED' || err.status === 401) {
+      githubState.connected = false;
+    }
+  }
+  renderGithubRepoPanel();
+}
+
+function renderGithubRepoPanel() {
+  const panel = document.getElementById('github-repo-repair-panel');
+  if (!panel || !getCurrentAuthState().emailVerified) return;
+  panel.hidden = false;
+
+  if (!githubState.connected) {
+    panel.innerHTML = `
+      <div class="fp-github-panel__head">
+        <div>
+          <h3 class="card__title">GitHub Repository Repair (Real Source Changes)</h3>
+          <p class="text-xs text-secondary">Separate from the Isolated Chromium Preview above. Connect GitHub to match issues to your real source files, review diffs, apply fixes on a new branch, and optionally open a Pull Request.</p>
+        </div>
+        <button type="button" class="btn btn--primary btn--sm" id="gh-connect-btn">Connect GitHub</button>
+      </div>
+      ${githubState.error ? `<div class="fp-auth-alert fp-auth-alert--error">${escapeHtml(githubState.error)}</div>` : ''}
+    `;
+    panel.querySelector('#gh-connect-btn')?.addEventListener('click', () => {
+      startGithubConnect(window.location.href);
+    });
+    return;
+  }
+
+  const repoOptions = githubState.repos.length
+    ? githubState.repos.map((r) => `<option value="${escapeHtml(r.fullName)}" ${r.fullName === githubState.selectedRepo ? 'selected' : ''}>${escapeHtml(r.fullName)}${r.private ? ' (private)' : ''}</option>`).join('')
+    : '<option value="">No writable repositories found</option>';
+
+  const branchOptions = githubState.branches.length
+    ? githubState.branches.map((b) => `<option value="${escapeHtml(b.name)}" ${b.name === githubState.selectedBranch ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')
+    : `<option value="${escapeHtml(githubState.selectedBranch || 'main')}">${escapeHtml(githubState.selectedBranch || 'main')}</option>`;
+
+  let proposalHtml = '';
+  if (githubState.proposal) {
+    const allProposals = Array.isArray(githubState.proposal.proposals) ? githubState.proposal.proposals : [];
+    const edits = allProposals.filter((p) => p.status === 'matched');
+    const uncertain = allProposals.filter((p) => p.status === 'uncertain');
+    proposalHtml = `
+      <div style="margin-top:16px;">
+        <h4 class="text-sm font-semibold">Proposed Source Changes (${edits.length} file${edits.length === 1 ? '' : 's'})</h4>
+        <p class="text-xs text-secondary" style="margin-top:4px;">Review each diff carefully. Uncheck any file you do not want applied. Changes will only be committed to a <strong>new branch</strong>.</p>
+        ${edits.length ? edits.map((edit, idx) => `
+          <div class="fp-diff-card">
+            <div class="fp-diff-card__head">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" class="gh-edit-checkbox" data-edit-index="${idx}" checked />
+                <code>${escapeHtml(edit.filePath)}</code>
+              </label>
+              <span class="text-xs text-secondary">${escapeHtml(edit.summary || '')}</span>
+            </div>
+            <pre class="fp-diff-code">${escapeHtml(edit.unifiedDiff || '')}</pre>
+          </div>
+        `).join('') : '<p class="text-xs text-secondary" style="margin-top:8px;">No deterministic single-file edits matched automatically.</p>'}
+        ${uncertain.length ? `
+          <div class="fp-uncertain-list">
+            <strong>Uncertain / Unmatched Findings (${uncertain.length}):</strong>
+            <ul style="margin:6px 0 0 18px;">
+              ${uncertain.map((u) => `<li><strong>${escapeHtml(u.title || u.issueTitle || 'Issue')}:</strong> ${escapeHtml(u.reason || 'Could not safely match a single source file.')}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+        ${edits.length ? `
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn--primary btn--sm" id="gh-apply-branch-btn">Approve &amp; Apply on New Branch</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  let appliedHtml = '';
+  if (githubState.appliedResult) {
+    const ar = githubState.appliedResult;
+    const checksList = Array.isArray(ar.checks) ? ar.checks : [];
+    const checkRows = checksList.map((c) => `<li><strong>${escapeHtml(c.name)}</strong>: ${escapeHtml(c.status)}${c.detail ? ` (${escapeHtml(c.detail)})` : ''}</li>`).join('');
+    appliedHtml = `
+      <div class="fp-diff-card" style="margin-top:14px;border-color:rgba(34,197,94,0.45);">
+        <div class="fp-diff-card__head">
+          <strong>Applied to new branch: <code>${escapeHtml(ar.branchName)}</code></strong>
+          <a href="${escapeHtml(ar.branchUrl || `https://github.com/${encodeURIComponent(ar.owner)}/${encodeURIComponent(ar.repo)}/tree/${encodeURIComponent(ar.branchName)}`)}" target="_blank" rel="noopener noreferrer" class="fp-auth-link">View branch on GitHub</a>
+        </div>
+        <p class="text-xs text-secondary">Base branch <code>${escapeHtml(ar.baseBranch)}</code> was not modified.</p>
+        ${checkRows ? `<ul class="text-xs text-secondary" style="margin:6px 0 0 18px;">${checkRows}</ul>` : ''}
+        <div style="margin-top:12px;">
+          ${githubState.prResult
+            ? `<p class="text-xs" style="color:#86efac;">Pull Request #${escapeHtml(String(githubState.prResult.prNumber ?? githubState.prResult.number ?? ''))} created (not merged): <a href="${escapeHtml(githubState.prResult.prUrl || githubState.prResult.url || '#')}" target="_blank" rel="noopener noreferrer" class="fp-auth-link">${escapeHtml(githubState.prResult.prUrl || githubState.prResult.url || '')}</a></p>`
+            : `<button type="button" class="btn btn--secondary btn--sm" id="gh-create-pr-btn">Create Pull Request for Review</button>`}
+        </div>
+      </div>
+    `;
+  }
+
+  panel.innerHTML = `
+    <div class="fp-github-panel__head">
+      <div>
+        <h3 class="card__title">GitHub Repository Repair (Connected as @${escapeHtml(githubState.login || 'user')})</h3>
+        <p class="text-xs text-secondary">Only repositories where GitHub confirms write/push access are listed. Fixes are always proposed for review first and never pushed to the default branch.</p>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" id="gh-disconnect-btn">Disconnect GitHub</button>
+    </div>
+    ${githubState.error ? `<div class="fp-auth-alert fp-auth-alert--error">${escapeHtml(githubState.error)}</div>` : ''}
+    <div class="fp-github-controls">
+      <label class="fp-auth-field">
+        <span>Repository</span>
+        <select id="gh-repo-select" class="fp-github-select">${repoOptions}</select>
+      </label>
+      <label class="fp-auth-field">
+        <span>Base Branch</span>
+        <select id="gh-branch-select" class="fp-github-select">${branchOptions}</select>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn--primary btn--sm" id="gh-propose-btn" ${!githubState.selectedRepo ? 'disabled' : ''}>Match Issues to Source Files</button>
+    </div>
+    ${proposalHtml}
+    ${appliedHtml}
+  `;
+
+  panel.querySelector('#gh-disconnect-btn')?.addEventListener('click', async () => {
+    try {
+      await disconnectGithub();
+      githubState.connected = false;
+      githubState.repos = [];
+      githubState.branches = [];
+      githubState.proposal = null;
+      githubState.appliedResult = null;
+      githubState.prResult = null;
+      renderGithubRepoPanel();
+      showToast({ type: 'info', title: 'GitHub disconnected', message: 'Your server-side GitHub token has been removed.' });
+    } catch (err) {
+      showToast({ type: 'error', title: 'Disconnect failed', message: err.message });
+    }
+  });
+
+  panel.querySelector('#gh-repo-select')?.addEventListener('change', async (e) => {
+    githubState.selectedRepo = e.target.value;
+    githubState.proposal = null;
+    githubState.appliedResult = null;
+    githubState.prResult = null;
+    if (githubState.selectedRepo) {
+      const [owner, repo] = githubState.selectedRepo.split('/');
+      try {
+        const branchRes = await listGithubBranches(owner, repo);
+        githubState.branches = branchRes?.branches || [];
+        githubState.selectedBranch = githubState.branches[0]?.name || 'main';
+      } catch (err) {
+        githubState.error = err.message;
+      }
+    }
+    renderGithubRepoPanel();
+  });
+
+  panel.querySelector('#gh-branch-select')?.addEventListener('change', (e) => {
+    githubState.selectedBranch = e.target.value;
+  });
+
+  panel.querySelector('#gh-propose-btn')?.addEventListener('click', async (e) => {
+    if (!dashState.scanId || !githubState.selectedRepo) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Inspecting source files...';
+    githubState.error = '';
+    githubState.appliedResult = null;
+    githubState.prResult = null;
+    try {
+      const [owner, repo] = githubState.selectedRepo.split('/');
+      const res = await proposeRepoRepairs(dashState.scanId, {
+        owner,
+        repo,
+        branch: githubState.selectedBranch || 'main',
+      });
+      githubState.proposal = res;
+      renderGithubRepoPanel();
+    } catch (err) {
+      githubState.error = err.message || 'Could not inspect repository files.';
+      renderGithubRepoPanel();
+    }
+  });
+
+  panel.querySelector('#gh-apply-branch-btn')?.addEventListener('click', async (e) => {
+    if (!githubState.proposal || !githubState.selectedRepo) return;
+    const matchedEdits = (githubState.proposal.proposals || []).filter((p) => p.status === 'matched');
+    const checkedIndices = Array.from(panel.querySelectorAll('.gh-edit-checkbox:checked')).map((el) => Number(el.getAttribute('data-edit-index')));
+    const approvedEdits = matchedEdits.filter((_, idx) => checkedIndices.includes(idx));
+    if (!approvedEdits.length) {
+      showToast({ type: 'warning', title: 'No files selected', message: 'Select at least one proposed file change to apply.' });
+      return;
+    }
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Applying to new branch...';
+    try {
+      const [owner, repo] = githubState.selectedRepo.split('/');
+      const res = await applyRepoRepairs(dashState.scanId, {
+        owner,
+        repo,
+        baseBranch: githubState.selectedBranch || 'main',
+        approved: true,
+        approvedEdits,
+      });
+      githubState.appliedResult = res;
+      renderGithubRepoPanel();
+      showToast({ type: 'success', title: 'Branch created', message: `Applied ${res.appliedFiles?.length || 0} change(s) to ${res.branchName}.` });
+    } catch (err) {
+      githubState.error = err.message || 'Could not apply changes to branch.';
+      renderGithubRepoPanel();
+    }
+  });
+
+  panel.querySelector('#gh-create-pr-btn')?.addEventListener('click', async (e) => {
+    if (!githubState.appliedResult || !githubState.selectedRepo) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Creating Pull Request...';
+    try {
+      const [owner, repo] = githubState.selectedRepo.split('/');
+      const res = await createRepoPullRequest(dashState.scanId, {
+        owner,
+        repo,
+        branchName: githubState.appliedResult.branchName,
+        baseBranch: githubState.appliedResult.baseBranch,
+        approvedPr: true,
+      });
+      githubState.prResult = res;
+      renderGithubRepoPanel();
+      showToast({ type: 'success', title: 'Pull Request created', message: `PR #${res.prNumber ?? res.number} opened for your review.` });
+    } catch (err) {
+      githubState.error = err.message || 'Could not create Pull Request.';
+      renderGithubRepoPanel();
+    }
+  });
+}
+
+function syncDashboardAuthState(authState) {
+  const canRepair = Boolean(authState?.emailVerified);
+  const autoRepairBtn = document.getElementById('auto-repair-btn');
+  const drawerRepairBtn = document.getElementById('drawer-repair-btn');
+  const previewActions = document.getElementById('repair-preview-actions');
+  const authGate = document.getElementById('repair-auth-gate');
+  const ghPanel = document.getElementById('github-repo-repair-panel');
+
+  if (autoRepairBtn) autoRepairBtn.hidden = !canRepair;
+  if (drawerRepairBtn) drawerRepairBtn.hidden = !canRepair;
+  if (previewActions) previewActions.hidden = !canRepair;
+
+  if (authGate) {
+    authGate.hidden = canRepair;
+    if (!canRepair) {
+      authGate.innerHTML = `
+        <span><strong>Guest Mode (Analyze only):</strong> Repair Mode and GitHub repository connection require a signed-in account with a verified email address.</span>
+        <button type="button" class="btn btn--secondary btn--sm" id="dash-repair-signin-btn">Sign in</button>
+      `;
+      authGate.querySelector('#dash-repair-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+    }
+  }
+
+  if (canRepair) {
+    loadGithubPanelData();
+  } else if (ghPanel) {
+    ghPanel.hidden = true;
+  }
+}
+
 async function initDashboard() {
   initLucideIcons();
   initDashboardNavigation({ onSectionSelect: handleSectionSelection });
   bindModalsAndControls();
+  await initAuthUi({ onAuthResolved: syncDashboardAuthState });
 
   const scanId = getQueryParam('scanId');
   if (!scanId) {

@@ -5,6 +5,8 @@ storage/screenshots/*
 !storage/screenshots/.gitkeep
 storage/reports/*
 !storage/reports/.gitkeep
+storage/users.json
+storage/github_tokens.json
 playwright-report/
 test-results/
 coverage/

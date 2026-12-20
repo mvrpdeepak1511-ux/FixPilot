@@ -7,6 +7,8 @@ import { corsMiddleware } from './middleware/cors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 import aiRoutes from './routes/aiRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import githubRoutes from './routes/githubRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import repairRoutes from './routes/repairRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
@@ -48,6 +50,8 @@ export function createApp() {
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));
 
   app.use('/api', apiRateLimiter);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/github', githubRoutes);
   app.use('/api/health', healthRoutes);
   app.use('/api/scans', scanRoutes);
   app.use('/api/scans', reportRoutes);

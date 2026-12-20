@@ -1,4 +1,5 @@
 import { createScan, listScans } from './api.js';
+import { initAuthUi, openAuthModal } from './auth.js';
 import { animateStaggerCards } from './animations.js';
 import { initHeaderNavigation } from './navigation.js';
 import { requestNotificationPermission, showToast } from './notifications.js';
@@ -271,6 +272,29 @@ function renderHistory() {
 document.addEventListener('DOMContentLoaded', () => {
   initHeaderNavigation();
   initLucideIcons();
+  initAuthUi({
+    onAuthResolved: (authState) => {
+      const listEl = document.getElementById('history-list');
+      if (!listEl || !listEl.parentElement) return;
+      let noticeEl = document.getElementById('fp-history-guest-notice');
+      if (!authState?.emailVerified) {
+        if (!noticeEl) {
+          noticeEl = document.createElement('div');
+          noticeEl.id = 'fp-history-guest-notice';
+          noticeEl.className = 'fp-guest-notice';
+          listEl.parentElement.insertBefore(noticeEl, listEl);
+        }
+        noticeEl.hidden = false;
+        noticeEl.innerHTML = `
+          <span><strong>Guest Mode:</strong> Scan history is stored locally in this browser&apos;s <code>localStorage</code> (up to 10 recent scans). Signing in preserves your guest session without importing local guest history into your account.</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="fp-history-signin-btn">Sign in</button>
+        `;
+        noticeEl.querySelector('#fp-history-signin-btn')?.addEventListener('click', () => openAuthModal('signin'));
+      } else if (noticeEl) {
+        noticeEl.hidden = true;
+      }
+    },
+  });
 
   document.getElementById('history-search')?.addEventListener('input', (e) => {
     filterState.search = e.target.value;

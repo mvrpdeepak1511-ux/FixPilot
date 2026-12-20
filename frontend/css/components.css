@@ -795,7 +795,7 @@
   gap: 12px;
   padding: 8px 12px;
   border-radius: var(--radius-md);
-  background: rgba(20, 20, 24, 0.92);
+  background: rgba(12, 35, 56, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-primary);
@@ -806,7 +806,7 @@
   position: static;
   padding: 4px 10px;
   box-shadow: none;
-  background: rgba(20, 20, 24, 0.72);
+  background: rgba(12, 35, 56, 0.78);
 }
 
 @media (max-width: 900px) {
@@ -839,7 +839,7 @@
 }
 
 .fp-account-status--guest .fp-account-dot {
-  background: #ffe600;
+  background: var(--accent-primary);
 }
 
 .fp-account-email {
@@ -891,11 +891,11 @@
 .fp-auth-dialog {
   position: relative;
   width: min(100%, 440px);
-  background: #141418;
+  background: #193E60;
   border: 1px solid var(--border-primary);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
   color: var(--text-primary);
   z-index: 1;
 }
@@ -926,7 +926,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #ffe600;
+  color: var(--accent-primary);
   margin-bottom: var(--space-2);
 }
 
@@ -990,14 +990,14 @@
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-primary);
-  background: #0d0d10;
+  background: #0C2338;
   color: var(--text-primary);
   font-size: var(--text-sm);
 }
 
 .fp-auth-field input:focus {
   outline: none;
-  border-color: #ffe600;
+  border-color: var(--accent-primary);
 }
 
 .fp-password-wrap {
@@ -1029,7 +1029,7 @@
 }
 
 .fp-password-toggle:hover {
-  color: #ffe600;
+  color: var(--accent-primary);
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -1058,7 +1058,7 @@
 .fp-auth-link {
   background: none;
   border: none;
-  color: #ffe600;
+  color: var(--accent-primary);
   font-size: var(--text-xs);
   cursor: pointer;
   padding: 4px 6px;
@@ -1222,16 +1222,16 @@
 }
 
 .fp-tilde-btn.is-cooling {
-  border-color: rgba(255, 230, 0, 0.75);
-  color: #ffe600;
-  box-shadow: 0 0 12px rgba(255, 230, 0, 0.28);
+  border-color: rgba(234, 240, 246, 0.75);
+  color: var(--accent-primary);
+  box-shadow: 0 0 12px rgba(94, 130, 166, 0.35);
 }
 
 .fp-rate-panel {
   width: 240px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: rgba(16, 16, 20, 0.96);
+  background: rgba(12, 35, 56, 0.96);
   border: 1px solid var(--border-primary);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(12px);
@@ -1246,7 +1246,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #ffe600;
+  color: var(--accent-primary);
   margin-bottom: 4px;
 }
 

@@ -24,19 +24,19 @@
   --bg-glass: rgba(12, 35, 56, 0.86);
   --bg-glass-elevated: rgba(25, 62, 96, 0.92);
 
-  /* Electric Yellow Accent System */
-  --accent-primary: #FFE600;
-  --accent-hover: #FFEA33;
-  --accent-pressed: #E6CF00;
-  --accent-soft: rgba(255, 230, 0, 0.08);
-  --accent-border: rgba(255, 230, 0, 0.24);
-  --accent-glow: rgba(255, 230, 0, 0.15);
+  /* Midnight Teal / Ice Accent System (reversible via Git) */
+  --accent-primary: #EAF0F6;
+  --accent-hover: #FFFFFF;
+  --accent-pressed: #C9D8E6;
+  --accent-soft: rgba(234, 240, 246, 0.10);
+  --accent-border: rgba(234, 240, 246, 0.30);
+  --accent-glow: rgba(94, 130, 166, 0.28);
 
   /* Accent Aliases */
-  --accent-secondary: #FFE600;
-  --accent-blue: #FFE600;
-  --accent-cyan: #FFE600;
-  --accent-violet: #FFE600;
+  --accent-secondary: #C9D8E6;
+  --accent-blue: #5E82A6;
+  --accent-cyan: #EAF0F6;
+  --accent-violet: #C9D8E6;
   --accent-primary-hover: var(--accent-hover);
   --accent-primary-soft: var(--accent-soft);
   --accent-secondary-soft: var(--accent-soft);

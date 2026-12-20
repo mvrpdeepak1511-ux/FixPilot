@@ -476,6 +476,17 @@ export async function generateRepairPlan(scanId, { issueId = null } = {}) {
   );
 }
 
+export async function applyRepairPatches(scanId) {
+  return requestJson(
+    `/api/scans/${encodeURIComponent(scanId)}/repair/apply`,
+    {
+      method: 'POST',
+      headers: buildHeaders(scanId, { 'Content-Type': 'application/json' }),
+    },
+    { retryOnColdStart: true }
+  );
+}
+
 export async function getRepairPlan(scanId) {
   return requestJson(
     `/api/scans/${encodeURIComponent(scanId)}/repair`,

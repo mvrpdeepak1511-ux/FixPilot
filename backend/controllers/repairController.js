@@ -1,5 +1,5 @@
 import { AppError } from '../middleware/errorHandler.js';
-import { generateRepairPlan } from '../services/repairService.js';
+import { applyAndVerifyRepairs, generateRepairPlan } from '../services/repairService.js';
 import {
   getReport,
   getScanOrHydrate,
@@ -124,4 +124,44 @@ export async function downloadScanRepairPatch(req, res) {
   res.setHeader('Content-Disposition', `attachment; filename="fixpilot-repair-${safeId}.patch"`);
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   return res.send(repairPlan.combinedDiff || '# No issues required patches.\n');
+}
+
+
+export async function applyScanRepairs(req, res) {
+  const scan = await getScanOrHydrate(req.params.id);
+  if (!scan) {
+    throw new AppError('Scan not found.', 404, 'SCAN_NOT_FOUND');
+  }
+  if (!verifyScanOwnership(scan, req)) {
+    throw new AppError('Unauthorized access to apply repairs.', 403, 'FORBIDDEN');
+  }
+  if (scan.status === SCAN_STATES.EXPIRED) {
+    throw new AppError('Scan has expired and can no longer be repaired.', 410, 'REPORT_EXPIRED');
+  }
+
+  const reportResult = await getReport(scan.scanId);
+  if (reportResult.status !== 'ok' || !reportResult.report) {
+    throw new AppError('Scan report is unavailable.', 404, 'REPORT_UNAVAILABLE');
+  }
+
+  const repairPlan =
+    reportResult.report.repairPlan ||
+    (await generateRepairPlan({ report: reportResult.report }));
+
+  const appliedPlan = await applyAndVerifyRepairs({
+    scan,
+    report: reportResult.report,
+    repairPlan,
+  });
+
+  const updatedReport = {
+    ...reportResult.report,
+    repairPlan: appliedPlan,
+  };
+  await saveReport(scan.scanId, updatedReport);
+
+  return res.json({
+    scanId: scan.scanId,
+    repairPlan: appliedPlan,
+  });
 }

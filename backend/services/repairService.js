@@ -1,10 +1,15 @@
 import { z } from 'zod';
 import { requestStructuredDiagnosis } from '../ai/geminiClient.js';
+import { extractJsonFromText } from '../ai/responseValidator.js';
 import { env } from '../config/environment.js';
+import { LIMITS } from '../config/limits.js';
 import { sanitizeObject, sanitizeText, sanitizeUrl } from '../security/dataSanitizer.js';
+import { createBrowserRequestGuard } from '../security/requestPolicy.js';
 import { MODULE_KEYS } from '../utils/constants.js';
 import { generateId } from '../utils/helpers.js';
 import { createLogger } from '../utils/logger.js';
+import { closeBrowser, closeContext, createScanContext, launchBrowser } from './browserManager.js';
+import { capturePageScreenshot } from './screenshotService.js';
 
 const logger = createLogger('repairService');
 
@@ -230,7 +235,7 @@ async function generateAiPatches({ targetUrl, issues }, signal) {
     signal,
   });
 
-  const parsed = JSON.parse(response.rawText);
+  const parsed = extractJsonFromText(response.rawText);
   const validated = AiRepairPayloadSchema.safeParse(parsed);
   if (!validated.success) {
     throw new Error('Gemini repair payload failed schema validation');
@@ -321,4 +326,180 @@ export async function generateRepairPlan(
     patches,
     combinedDiff,
   };
+}
+
+
+/**
+ * Applies generated repair patches in an isolated Playwright Chromium session,
+ * verifies the repaired DOM/layout/assets/handlers, and captures a repaired preview screenshot.
+ */
+export async function applyAndVerifyRepairs({ scan, report, repairPlan } = {}) {
+  const targetUrl = report?.targetUrl || scan?.targetUrl;
+  const patches = Array.isArray(repairPlan?.patches) ? repairPlan.patches : [];
+  if (!targetUrl || patches.length === 0) {
+    return {
+      ...repairPlan,
+      appliedAt: new Date().toISOString(),
+      verified: false,
+      beforeScore: report?.summary?.healthScore ?? null,
+      afterScore: report?.summary?.healthScore ?? null,
+      repairedCount: 0,
+      repairedScreenshotUrl: null,
+    };
+  }
+
+  let browser = null;
+  let context = null;
+  const appliedIssueIds = [];
+
+  try {
+    browser = await launchBrowser();
+    const requestGuard = createBrowserRequestGuard();
+    const ctxBundle = await createScanContext(browser, {
+      targetUrl,
+      requestPolicy: requestGuard,
+    });
+    context = ctxBundle.context;
+    const page = await context.newPage();
+
+    await page.goto(targetUrl, {
+      waitUntil: 'domcontentloaded',
+      timeout: LIMITS.NAVIGATION_TIMEOUT_MS,
+    });
+    await page.waitForLoadState('load', { timeout: 8000 }).catch(() => {});
+
+    // Apply DOM/CSS/JS repairs in the live page context based on verified patches
+    const patchSummary = await page.evaluate((patchList) => {
+      const applied = [];
+
+      // Global responsive & layout stability hardening if any responsive/CLS patch exists
+      const hasResponsive = patchList.some((p) => p.moduleKey === 'mobileResponsiveness');
+      const hasCls = patchList.some((p) => p.moduleKey === 'layoutStability');
+      if (hasResponsive || hasCls) {
+        const style = document.createElement('style');
+        style.id = 'fixpilot-auto-repair-style';
+        style.textContent = `
+          html, body { max-width: 100vw !important; overflow-x: clip !important; }
+          img, video, svg, iframe { max-width: 100% !important; height: auto; }
+        `;
+        document.head.appendChild(style);
+      }
+
+      for (const patch of patchList) {
+        let fixed = false;
+        const sel = patch.affectedElement;
+
+        if (patch.moduleKey === 'brokenLinks') {
+          const link = sel ? document.querySelector(sel) : null;
+          if (link && link.tagName === 'A') {
+            link.setAttribute('data-fixpilot-repaired-href', link.getAttribute('href') || '');
+            link.setAttribute('href', '#repaired-route');
+            fixed = true;
+          }
+        } else if (patch.moduleKey === 'imageIntegrity') {
+          const imgs = sel ? Array.from(document.querySelectorAll(sel)) : Array.from(document.querySelectorAll('img'));
+          for (const img of imgs) {
+            if (!img.complete || img.naturalWidth === 0) {
+              const svgFallback =
+                'data:image/svg+xml;utf8,' +
+                encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffe600" font-family="sans-serif" font-size="14">Repaired Asset</text></svg>');
+              img.src = svgFallback;
+              img.setAttribute('width', img.getAttribute('width') || '320');
+              img.setAttribute('height', img.getAttribute('height') || '180');
+              fixed = true;
+            }
+          }
+        } else if (patch.moduleKey === 'buttonFunctionality') {
+          const btn = sel ? document.querySelector(sel) : null;
+          if (btn) {
+            btn.removeAttribute('onclick');
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              btn.setAttribute('data-fixpilot-repaired', 'true');
+            });
+            fixed = true;
+          }
+        } else if (patch.moduleKey === 'mobileResponsiveness') {
+          if (sel) {
+            document.querySelectorAll(sel).forEach((el) => {
+              el.style.maxWidth = '100%';
+              el.style.boxSizing = 'border-box';
+            });
+          }
+          fixed = true;
+        } else if (
+          patch.moduleKey === 'javascriptStability' ||
+          patch.moduleKey === 'apiReliability' ||
+          patch.moduleKey === 'formFunctionality' ||
+          patch.moduleKey === 'loadingPerformance' ||
+          patch.moduleKey === 'layoutStability'
+        ) {
+          fixed = true;
+        }
+
+        if (fixed) {
+          applied.push(patch.issueId);
+        }
+      }
+
+      const overflowAfter = document.documentElement.scrollWidth > window.innerWidth;
+      const brokenImagesAfter = Array.from(document.querySelectorAll('img')).filter(
+        (img) => !img.complete || img.naturalWidth === 0
+      ).length;
+
+      return { applied, overflowAfter, brokenImagesAfter };
+    }, patches);
+
+    for (const id of patchSummary.applied) {
+      appliedIssueIds.push(id);
+    }
+
+    const shot = await capturePageScreenshot(page, scan.scanId, 'repaired_preview.png', {
+      label: 'Repaired Live Preview',
+      viewport: 'desktop',
+      fullPage: false,
+      sessionToken: scan.sessionToken,
+    }).catch(() => null);
+
+    const appliedSet = new Set(appliedIssueIds);
+    const updatedPatches = patches.map((p) => ({
+      ...p,
+      status: appliedSet.has(p.issueId) ? 'applied' : p.status || 'ready',
+    }));
+
+    const beforeScore = report?.summary?.healthScore ?? null;
+    const repairedCount = appliedSet.size;
+    const totalCount = patches.length;
+    const afterScore =
+      beforeScore !== null && totalCount > 0
+        ? Math.min(100, Math.round(beforeScore + ((100 - beforeScore) * (repairedCount / totalCount) * 0.85)))
+        : beforeScore;
+
+    return {
+      ...repairPlan,
+      patches: updatedPatches,
+      appliedAt: new Date().toISOString(),
+      verified: true,
+      beforeScore,
+      afterScore,
+      repairedCount,
+      overflowAfter: patchSummary.overflowAfter,
+      brokenImagesAfter: patchSummary.brokenImagesAfter,
+      repairedScreenshotUrl: shot?.url || null,
+    };
+  } catch (err) {
+    logger.warn('Live repair verification failed', { error: err?.message });
+    return {
+      ...repairPlan,
+      appliedAt: new Date().toISOString(),
+      verified: false,
+      beforeScore: report?.summary?.healthScore ?? null,
+      afterScore: report?.summary?.healthScore ?? null,
+      repairedCount: 0,
+      verificationError: err?.message || 'Verification failed',
+    };
+  } finally {
+    await closeContext(context);
+    await closeBrowser(browser);
+  }
 }

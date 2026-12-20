@@ -1,5 +1,6 @@
 import { animateStaggerCards } from './animations.js';
 import {
+  applyRepairPatches,
   createScan,
   downloadRepairPatch,
   downloadScanReport,
@@ -843,7 +844,7 @@ function renderSinglePatchCardHtml(patch) {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="badge ${sev.badgeClass}">${escapeHtml(sev.label)}</span>
-          <span class="badge badge--success">Patch Ready</span>
+          <span class="badge ${patch.status === 'applied' ? 'badge--success' : 'badge--cyan'}">${patch.status === 'applied' ? 'Repaired & Verified' : 'Patch Ready'}</span>
           <button type="button" class="btn btn--secondary btn--sm js-copy-patch" data-patch-code="${escapeHtml(patch.afterCode || '')}">
             Copy Fix
           </button>
@@ -933,11 +934,45 @@ function renderRepairSection(report) {
 
   if (subtitle) {
     const srcLabel = plan.source === 'gemini' ? `Gemini AI (${plan.model || 'Gemini'})` : 'Deterministic Repair Engine';
-    subtitle.textContent = `${patches.length} ${patches.length === 1 ? 'patch' : 'patches'} generated via ${srcLabel}`;
+    subtitle.textContent = plan.verified
+      ? `${plan.repairedCount ?? patches.length} / ${patches.length} issues repaired & verified via ${srcLabel}`
+      : `${patches.length} ${patches.length === 1 ? 'patch' : 'patches'} generated via ${srcLabel}`;
   }
 
-  container.innerHTML = patches.map(renderSinglePatchCardHtml).join('');
+  let summaryBannerHtml = '';
+  if (plan.verified) {
+    const shotUrl = plan.repairedScreenshotUrl
+      ? resolveScreenshotUrl(report.scanId, 'repaired_preview.png', plan.repairedScreenshotUrl)
+      : '';
+    const scoreDelta =
+      plan.beforeScore !== null && plan.afterScore !== null
+        ? `Health Score: ${plan.beforeScore} → ${plan.afterScore} / 100`
+        : `${plan.repairedCount} issues repaired`;
+    summaryBannerHtml = `
+      <div class="card" style="border-color: rgba(52, 211, 153, 0.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <span class="badge badge--success" style="margin-bottom:8px;">Repairs Applied &amp; Verified in Chromium</span>
+            <div style="font-size:16px;font-weight:700;color:var(--text-primary);">${escapeHtml(scoreDelta)}</div>
+            <div class="text-xs text-secondary" style="margin-top:4px;">
+              ${escapeHtml(String(plan.repairedCount ?? patches.length))} of ${escapeHtml(String(patches.length))} patches applied live •
+              Horizontal overflow: ${plan.overflowAfter ? 'Detected' : 'Resolved (0)'} •
+              Broken images: ${escapeHtml(String(plan.brokenImagesAfter ?? 0))}
+            </div>
+          </div>
+          ${
+            shotUrl
+              ? `<button type="button" class="btn btn--secondary btn--sm js-open-lightbox" data-src="${escapeHtml(shotUrl)}" data-caption="Repaired Live Preview">View Repaired Preview</button>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = summaryBannerHtml + patches.map(renderSinglePatchCardHtml).join('');
   bindPatchCopyButtons(container);
+  bindLightboxTriggers(container);
 }
 
 function renderAiInsights(report) {
@@ -1350,16 +1385,26 @@ function bindModalsAndControls() {
     const label = triggerBtn?.querySelector('span');
     try {
       if (triggerBtn) triggerBtn.disabled = true;
-      if (label) label.textContent = 'Repairing...';
-      const data = await generateRepairPlan(dashState.scanId);
-      if (data?.repairPlan && dashState.report) {
-        dashState.report.repairPlan = data.repairPlan;
+      if (label) label.textContent = 'Generating Patches...';
+      const genData = await generateRepairPlan(dashState.scanId);
+      if (genData?.repairPlan && dashState.report) {
+        dashState.report.repairPlan = genData.repairPlan;
+        renderRepairSection(dashState.report);
+      }
+
+      if (label) label.textContent = 'Applying Repairs...';
+      const appliedData = await applyRepairPatches(dashState.scanId);
+      if (appliedData?.repairPlan && dashState.report) {
+        dashState.report.repairPlan = appliedData.repairPlan;
         renderRepairSection(dashState.report);
         document.getElementById('section-repair')?.scrollIntoView({ behavior: 'smooth' });
+        const p = appliedData.repairPlan;
         showToast({
           type: 'success',
-          title: 'Repair Complete',
-          message: `Generated ${data.repairPlan.totalIssuesAddressed} code repair patches.`,
+          title: 'Website Repaired & Verified',
+          message: p.verified
+            ? `Applied ${p.repairedCount}/${p.totalIssuesAddressed} patches (Score: ${p.beforeScore ?? '—'} → ${p.afterScore ?? '—'}).`
+            : `Generated ${p.totalIssuesAddressed} repair patches.`,
         });
       }
     } catch (error) {

@@ -1,4 +1,4 @@
-*,
+﻿*,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -68,7 +68,7 @@ table {
 }
 
 ::selection {
-  background: rgba(255, 230, 0, 0.3);
+  background: rgba(234, 240, 246, 0.3);
   color: var(--text-primary);
 }
 

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    FixPilot Live Scanner Workspace
    ========================================================================== */
 
@@ -183,7 +183,7 @@
   gap: var(--space-5);
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255, 230, 0, 0.08), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(234, 240, 246, 0.08), transparent 70%),
     linear-gradient(180deg, #07090E 0%, #050608 100%);
 }
 
@@ -224,7 +224,7 @@
 
 .blueprint-pill--sm {
   width: 54px;
-  background: rgba(255, 230, 0, 0.28);
+  background: rgba(234, 240, 246, 0.28);
 }
 
 .blueprint-body {
@@ -307,12 +307,12 @@
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(255, 230, 0, 0.04) 45%,
-    rgba(255, 230, 0, 0.14) 94%,
-    rgba(255, 230, 0, 0.72) 100%
+    rgba(234, 240, 246, 0.04) 45%,
+    rgba(234, 240, 246, 0.14) 94%,
+    rgba(234, 240, 246, 0.72) 100%
   );
-  border-bottom: 1px solid rgba(255, 230, 0, 0.65);
-  box-shadow: 0 4px 20px rgba(255, 230, 0, 0.2);
+  border-bottom: 1px solid rgba(234, 240, 246, 0.65);
+  box-shadow: 0 4px 20px rgba(234, 240, 246, 0.2);
   transform: translateY(0);
   transition: opacity 260ms var(--ease-out);
 }
@@ -366,7 +366,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--accent-cyan);
-  box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.2);
+  box-shadow: 0 0 0 3px rgba(234, 240, 246, 0.2);
 }
 
 [data-scanning="true"] .telemetry-pulse-ring {
@@ -746,20 +746,20 @@
   font-weight: 600;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 24px rgba(255, 230, 0, 0.14);
+    0 0 24px rgba(234, 240, 246, 0.14);
 }
 
 .stage-item.is-active .stage-item__icon {
   background: var(--accent-primary);
   border-color: var(--accent-primary-hover);
   color: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(255, 230, 0, 0.22);
+  box-shadow: 0 0 0 4px rgba(234, 240, 246, 0.22);
 }
 
 .stage-item.is-active .stage-item__weight {
   color: var(--accent-violet);
-  border-color: rgba(255, 230, 0, 0.3);
-  background: rgba(255, 230, 0, 0.12);
+  border-color: rgba(234, 240, 246, 0.3);
+  background: rgba(234, 240, 246, 0.12);
 }
 
 .stage-item.is-completed {

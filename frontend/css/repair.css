@@ -1,5 +1,5 @@
-/* ==========================================================================
-   Repair Mode — Architectural Roadmap Preview
+﻿/* ==========================================================================
+   Repair Mode â€” Architectural Roadmap Preview
    ========================================================================== */
 
 .repair-page {
@@ -15,7 +15,7 @@
   transform: translateX(-50%);
   width: min(880px, 115vw);
   height: 400px;
-  background: radial-gradient(ellipse 60% 50% at 50% 35%, rgba(255, 230, 0, 0.16), rgba(255, 230, 0, 0.06) 52%, transparent 75%);
+  background: radial-gradient(ellipse 60% 50% at 50% 35%, rgba(234, 240, 246, 0.16), rgba(234, 240, 246, 0.06) 52%, transparent 75%);
   filter: blur(22px);
   pointer-events: none;
   z-index: 0;
@@ -35,8 +35,8 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: rgba(255, 230, 0, 0.12);
-  border: 1px solid rgba(255, 230, 0, 0.34);
+  background: rgba(234, 240, 246, 0.12);
+  border: 1px solid rgba(234, 240, 246, 0.34);
   color: var(--accent-violet);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -52,7 +52,7 @@
 }
 
 .repair-hero__accent {
-  background: linear-gradient(125deg, #F5F7FA 8%, #C4B5FD 50%, #FFE600 96%);
+  background: linear-gradient(125deg, #F5F7FA 8%, #C4B5FD 50%, #EAF0F6 96%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -117,8 +117,8 @@
 }
 
 .pipeline-step--featured {
-  border-color: rgba(255, 230, 0, 0.34);
-  background: linear-gradient(180deg, rgba(255, 230, 0, 0.12) 0%, var(--surface-primary) 100%);
+  border-color: rgba(234, 240, 246, 0.34);
+  background: linear-gradient(180deg, rgba(234, 240, 246, 0.12) 0%, var(--surface-primary) 100%);
 }
 
 .pipeline-step__head {
@@ -154,7 +154,7 @@
 
 .pipeline-step--featured .pipeline-step__icon {
   color: var(--accent-violet);
-  border-color: rgba(255, 230, 0, 0.35);
+  border-color: rgba(234, 240, 246, 0.35);
 }
 
 .pipeline-step__title {
@@ -218,7 +218,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--accent-cyan);
-  box-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
+  box-shadow: 0 0 8px rgba(234, 240, 246, 0.6);
   flex-shrink: 0;
 }
 

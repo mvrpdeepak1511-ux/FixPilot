@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Atmospheric Dark Canvas & Global Layout Foundations
    ========================================================================== */
 
@@ -7,7 +7,7 @@ body {
   --cursor-y: 22vh;
   background-color: var(--background-primary);
   background-image:
-    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(255, 230, 0, 0.075), transparent 68%),
+    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(234, 240, 246, 0.075), transparent 68%),
     radial-gradient(ellipse 46% 36% at 86% 18%, rgba(167, 139, 250, 0.045), transparent 72%),
     radial-gradient(ellipse 110% 100% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
   background-attachment: fixed;
@@ -22,7 +22,7 @@ body {
     pointer-events: none;
     background: radial-gradient(
       520px circle at var(--cursor-x) var(--cursor-y),
-      rgba(255, 230, 0, 0.045),
+      rgba(234, 240, 246, 0.045),
       rgba(167, 139, 250, 0.015) 42%,
       transparent 72%
     );

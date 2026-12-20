@@ -1,10 +1,10 @@
-:root {
+﻿:root {
   /* ==========================================================================
-     FixPilot Design System — Black & Electric Yellow
+     FixPilot Design System â€” Black & Electric Yellow
      75% deep matte black/charcoal, 15% white/neutral gray, 10% electric yellow
      ========================================================================== */
 
-  /* Core Backgrounds & Surfaces (Midnight Teal Palette — reversible via Git) */
+  /* Core Backgrounds & Surfaces (Midnight Teal Palette â€” reversible via Git) */
   --background-primary: #12324E;
   --background-secondary: #0C2338;
   --background-tertiary: #193E60;
@@ -77,9 +77,9 @@
   --color-high-soft: rgba(255, 159, 67, 0.12);
 
   /* Atmospheric Gradients */
-  --gradient-brand: linear-gradient(135deg, #F5F5F5 0%, #FFE600 100%);
+  --gradient-brand: linear-gradient(135deg, #F5F5F5 0%, #EAF0F6 100%);
   --gradient-surface: linear-gradient(180deg, #181818 0%, #141414 100%);
-  --gradient-hero-glow: radial-gradient(ellipse 68% 42% at 50% -6%, rgba(255, 230, 0, 0.09), transparent 70%);
+  --gradient-hero-glow: radial-gradient(ellipse 68% 42% at 50% -6%, rgba(234, 240, 246, 0.09), transparent 70%);
   --gradient-hairline: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
 
   /* Typography */
@@ -127,7 +127,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
-  --shadow-glow: 0 6px 24px rgba(255, 230, 0, 0.14);
+  --shadow-glow: 0 6px 24px rgba(234, 240, 246, 0.14);
 
   /* Layout */
   --container-max: 1240px;

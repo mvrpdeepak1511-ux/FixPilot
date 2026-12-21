@@ -6,6 +6,12 @@ import { env } from '../config/environment.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { sanitizeText } from '../security/dataSanitizer.js';
 import { MODULE_KEYS } from '../utils/constants.js';
+import {
+  deleteFirestoreDoc,
+  getFirestoreDoc,
+  isFirestoreConfigured,
+  setFirestoreDoc,
+} from './firestoreService.js';
 
 const GITHUB_API_BASE = 'https://api.github.com';
 const SOURCE_EXT_RE = /\.(html?|css|scss|js|mjs|jsx|ts|tsx|vue|svelte)$/i;
@@ -158,6 +164,19 @@ async function githubFetch(accessToken, apiPath, options = {}) {
   return data;
 }
 
+async function readUserTokenRecord(userId) {
+  if (isFirestoreConfigured()) {
+    try {
+      const cloudRec = await getFirestoreDoc('fixpilot_github_tokens', userId);
+      if (cloudRec?.encryptedToken) return cloudRec;
+    } catch {
+      // Fall back to local file cache if Firestore is temporarily unreachable
+    }
+  }
+  const map = await readTokenMap();
+  return map[userId] || null;
+}
+
 export async function saveUserGithubConnection(userId, { accessToken, scope }) {
   const ghUser = await githubFetch(accessToken, '/user');
   const record = {
@@ -167,6 +186,10 @@ export async function saveUserGithubConnection(userId, { accessToken, scope }) {
     connectedAt: new Date().toISOString(),
     encryptedToken: encryptText(accessToken),
   };
+
+  if (isFirestoreConfigured()) {
+    await setFirestoreDoc('fixpilot_github_tokens', userId, record);
+  }
 
   await withWriteLock(async () => {
     const map = await readTokenMap();
@@ -223,8 +246,7 @@ export async function exchangeGithubCode({ code, state, callbackUrl }) {
 }
 
 export async function getGithubStatus(userId) {
-  const map = await readTokenMap();
-  const rec = map[userId];
+  const rec = await readUserTokenRecord(userId);
   if (!rec) {
     return {
       configured: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
@@ -245,6 +267,9 @@ export async function getGithubStatus(userId) {
 }
 
 export async function disconnectGithub(userId) {
+  if (isFirestoreConfigured()) {
+    await deleteFirestoreDoc('fixpilot_github_tokens', userId).catch(() => {});
+  }
   await withWriteLock(async () => {
     const map = await readTokenMap();
     if (map[userId]) {
@@ -256,8 +281,7 @@ export async function disconnectGithub(userId) {
 }
 
 async function getUserAccessToken(userId) {
-  const map = await readTokenMap();
-  const rec = map[userId];
+  const rec = await readUserTokenRecord(userId);
   if (!rec?.encryptedToken) {
     throw new AppError('GitHub is not connected. Connect GitHub first.', 401, 'GITHUB_NOT_CONNECTED');
   }

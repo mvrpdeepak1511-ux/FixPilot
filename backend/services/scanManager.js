@@ -11,6 +11,12 @@ import {
   sanitizeFilename,
 } from '../utils/helpers.js';
 import { createLogger } from '../utils/logger.js';
+import {
+  getFirestoreDoc,
+  isFirestoreConfigured,
+  listFirestoreCollection,
+  setFirestoreDoc,
+} from './firestoreService.js';
 import { deleteScanScreenshots, cleanupExpiredScreenshots } from './screenshotService.js';
 
 const logger = createLogger('ScanManager');
@@ -81,7 +87,11 @@ export function verifyScanOwnership(scan, req) {
     return false;
   }
 
-  if (scan.isPersistedArchive && !scan.sessionToken) {
+  if (scan.userId && req.user?.emailVerified && scan.userId === req.user.id) {
+    return true;
+  }
+
+  if (scan.isPersistedArchive && !scan.sessionToken && !scan.userId) {
     return true;
   }
 
@@ -139,12 +149,14 @@ export function createScanRecord({
   isDemoTarget = false,
   isPassiveExternal = true,
   sessionToken,
+  userId = '',
 }) {
   const scanId = generateId('scan');
   const nowIso = new Date().toISOString();
 
   const scan = {
     scanId,
+    userId: String(userId || ''),
     sessionToken: sessionToken || generateSessionToken(),
     targetUrl,
     mode,
@@ -199,10 +211,30 @@ export async function hydratePersistedScan(scanId) {
   const existing = scans.get(scanId);
   if (existing) return existing;
 
+  let report = null;
+  let ownerUserId = '';
   try {
     const filePath = getReportFilePath(scanId);
     const raw = await fs.readFile(filePath, 'utf8');
-    const report = JSON.parse(raw);
+    report = JSON.parse(raw);
+  } catch {
+    if (isFirestoreConfigured()) {
+      try {
+        const indexDoc = await getFirestoreDoc('fixpilot_scan_index', scanId);
+        if (indexDoc?.userId) {
+          const cloudDoc = await getFirestoreDoc(`fixpilot_users/${indexDoc.userId}/scans`, scanId);
+          if (cloudDoc?.reportJson) {
+            report = JSON.parse(cloudDoc.reportJson);
+            ownerUserId = String(indexDoc.userId);
+          }
+        }
+      } catch {
+        report = null;
+      }
+    }
+  }
+
+  try {
     if (!report || typeof report !== 'object') {
       return null;
     }
@@ -221,6 +253,7 @@ export async function hydratePersistedScan(scanId) {
     const completedAt = report.completedAt || createdAt;
     const scan = {
       scanId: resolvedId,
+      userId: ownerUserId,
       sessionToken: '',
       isPersistedArchive: true,
       targetUrl: report.targetUrl || '',
@@ -347,6 +380,20 @@ export async function listScanSummaries(req) {
     }
   } catch {
     // Ignore directory read error
+  }
+
+  if (req?.user?.emailVerified && isFirestoreConfigured()) {
+    try {
+      const cloudDocs = await listFirestoreCollection(`fixpilot_users/${req.user.id}/scans`, { pageSize: 30 });
+      for (const doc of cloudDocs) {
+        if (doc?.scanId && !byId.has(doc.scanId)) {
+          const { reportJson: _omit, userId: _omitUid, ...summary } = doc;
+          byId.set(doc.scanId, summary);
+        }
+      }
+    } catch {
+      // Fall back silently to local scan summaries
+    }
   }
 
   return Array.from(byId.values()).sort((a, b) => {
@@ -615,6 +662,27 @@ export async function saveReport(scanId, report) {
   await fs.mkdir(env.REPORTS_DIR, { recursive: true });
   const filePath = getReportFilePath(scanId);
   await fs.writeFile(filePath, JSON.stringify(report, null, 2), 'utf8');
+
+  if (scan?.userId && isFirestoreConfigured()) {
+    try {
+      const summary = buildListSummaryFromReport(report);
+      await Promise.all([
+        setFirestoreDoc(`fixpilot_users/${scan.userId}/scans`, scanId, {
+          ...summary,
+          userId: scan.userId,
+          reportJson: JSON.stringify(report),
+        }),
+        setFirestoreDoc('fixpilot_scan_index', scanId, {
+          scanId,
+          userId: scan.userId,
+          updatedAt: new Date().toISOString(),
+        }),
+      ]);
+    } catch (err) {
+      logger.warn(`Failed to persist scan ${scanId} to Firestore: ${err.message}`);
+    }
+  }
+
   return filePath;
 }
 

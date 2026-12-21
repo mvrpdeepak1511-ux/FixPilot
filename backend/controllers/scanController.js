@@ -51,6 +51,7 @@ export async function createScan(req, res) {
     isDemoTarget: policy.isDemoTarget,
     isPassiveExternal: policy.isPassiveExternal,
     sessionToken,
+    userId: req.user?.emailVerified ? req.user.id : '',
   });
 
   const originHeader = req.headers.origin || '';

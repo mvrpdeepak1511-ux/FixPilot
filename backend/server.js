@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/environment.js';
+import { attachAuthUser } from './middleware/auth.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
@@ -53,6 +54,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/github', githubRoutes);
   app.use('/api/health', healthRoutes);
+  app.use('/api/scans', attachAuthUser);
   app.use('/api/scans', scanRoutes);
   app.use('/api/scans', reportRoutes);
   app.use('/api/scans', aiRoutes);

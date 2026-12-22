@@ -262,14 +262,21 @@ export function showNotificationPermissionPrompt({ scanId = '', everyNScans = 2 
   const promptEl = document.createElement('div');
   promptEl.id = 'fp-notif-permission-prompt';
   promptEl.className = 'fp-notif-prompt';
+  const isMobileView = Boolean(
+    window.matchMedia?.('(max-width: 900px)')?.matches ||
+    /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')
+  );
+  const surfaceWord = isMobileView ? 'Mobile' : 'Desktop';
+  const surfaceLower = isMobileView ? 'mobile' : 'desktop';
+
   promptEl.setAttribute('role', 'dialog');
-  promptEl.setAttribute('aria-label', 'Desktop notification permission');
+  promptEl.setAttribute('aria-label', `${surfaceWord} notification permission`);
   promptEl.innerHTML = `
     <div class="fp-notif-prompt__head">
       <div class="fp-notif-prompt__icon">${ICON_MAP.info}</div>
       <div class="fp-notif-prompt__copy">
-        <div class="fp-notif-prompt__title">Enable Desktop Notifications?</div>
-        <div class="fp-notif-prompt__desc">Get a desktop pop-up the moment your website analysis finishes.</div>
+        <div class="fp-notif-prompt__title">Enable ${surfaceWord} Notifications?</div>
+        <div class="fp-notif-prompt__desc">Get a ${surfaceLower} pop-up the moment your website analysis finishes.</div>
       </div>
     </div>
     <div class="fp-notif-prompt__actions">

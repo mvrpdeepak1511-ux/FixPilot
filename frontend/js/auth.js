@@ -634,7 +634,7 @@ function renderAccountWidgets() {
   topBar.querySelector('[data-auth-action="signup"]')?.addEventListener('click', () => openAuthModal('signup'));
   topBar.querySelector('[data-auth-action="signout"]')?.addEventListener('click', () => handleSignOut());
 
-  // Also keep mobile bar quick Sign in / Sign up / Account buttons synced if mobile bar exists
+  // Mobile header dropdown box for Sign in / Sign up / Account
   const mobileBar = document.querySelector('.app-mobile-bar, .dash-mobile-bar');
   if (mobileBar) {
     let mobileActions = mobileBar.querySelector('.fp-mobile-auth-actions');
@@ -642,18 +642,70 @@ function renderAccountWidgets() {
       mobileActions = document.createElement('div');
       mobileActions.className = 'fp-mobile-auth-actions';
       mobileBar.appendChild(mobileActions);
+
+      document.addEventListener('click', (e) => {
+        const menu = mobileActions.querySelector('#fp-mobile-auth-menu');
+        const trigger = mobileActions.querySelector('#fp-mobile-auth-trigger');
+        if (menu && !menu.hidden && !mobileActions.contains(e.target)) {
+          menu.hidden = true;
+          trigger?.setAttribute('aria-expanded', 'false');
+        }
+      });
     }
-    if (authState.emailVerified && authState.user) {
-      mobileActions.innerHTML = `<button type="button" class="btn btn--secondary btn--sm" data-mobile-auth="signout">Sign out</button>`;
-      mobileActions.querySelector('[data-mobile-auth="signout"]').onclick = () => handleSignOut();
-    } else {
-      mobileActions.innerHTML = `
-        <button type="button" class="btn btn--secondary btn--sm" data-mobile-auth="signin">Sign in</button>
-        <button type="button" class="btn btn--primary btn--sm" data-mobile-auth="signup">Sign up</button>
-      `;
-      mobileActions.querySelector('[data-mobile-auth="signin"]').onclick = () => openAuthModal('signin');
-      mobileActions.querySelector('[data-mobile-auth="signup"]').onclick = () => openAuthModal('signup');
-    }
+
+    const isVerified = Boolean(authState.emailVerified && authState.user);
+    const dotClass = isVerified ? 'fp-account-status--verified' : 'fp-account-status--guest';
+    const labelText = isVerified ? 'Account' : 'Sign in';
+
+    mobileActions.innerHTML = `
+      <div class="fp-mobile-dropdown ${dotClass}">
+        <button type="button" id="fp-mobile-auth-trigger" class="btn btn--secondary btn--sm fp-mobile-dropdown__btn" aria-expanded="false" aria-haspopup="menu">
+          <span class="fp-account-dot" aria-hidden="true"></span>
+          <span>${labelText}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="fp-mobile-auth-menu" class="fp-mobile-dropdown__menu" role="menu" hidden>
+          ${isVerified
+            ? `
+              <div class="fp-mobile-dropdown__status" title="${escapeHtml(authState.user.email)}">${escapeHtml(authState.user.email)}</div>
+              <button type="button" class="btn btn--ghost btn--sm fp-mobile-dropdown__item" data-mobile-auth="signout" role="menuitem">Sign out</button>
+            `
+            : `
+              <div class="fp-mobile-dropdown__status">Guest Mode (Analyze only)</div>
+              <button type="button" class="btn btn--secondary btn--sm fp-mobile-dropdown__item" data-mobile-auth="signin" role="menuitem">Sign in</button>
+              <button type="button" class="btn btn--primary btn--sm fp-mobile-dropdown__item" data-mobile-auth="signup" role="menuitem">Sign up</button>
+            `
+          }
+        </div>
+      </div>
+    `;
+
+    const trigger = mobileActions.querySelector('#fp-mobile-auth-trigger');
+    const menu = mobileActions.querySelector('#fp-mobile-auth-menu');
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    const closeMenu = () => {
+      if (menu) menu.hidden = true;
+      trigger?.setAttribute('aria-expanded', 'false');
+    };
+
+    mobileActions.querySelector('[data-mobile-auth="signin"]')?.addEventListener('click', () => {
+      closeMenu();
+      openAuthModal('signin');
+    });
+    mobileActions.querySelector('[data-mobile-auth="signup"]')?.addEventListener('click', () => {
+      closeMenu();
+      openAuthModal('signup');
+    });
+    mobileActions.querySelector('[data-mobile-auth="signout"]')?.addEventListener('click', () => {
+      closeMenu();
+      handleSignOut();
+    });
   }
 }
 
